@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>משחק חי · שאלות פתוחות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../live.css">
+<link rel="stylesheet" href="open.css">
+<style>
+body{padding-inline:16px}
+.wrap{max-width:680px;margin:auto;padding-block:16px 40px;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.me{background:#fff;border:1px solid var(--line);border-radius:30px;padding:2px 12px;font-weight:700;font-size:.9em;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+form{display:flex;flex-direction:column;gap:12px}
+.err{color:var(--no);font-weight:700}
+.wait{text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;padding-block:30px}
+.wait .e{font-size:48px;line-height:1}
+.status{text-align:center;font-weight:800;border-radius:14px;padding:10px;margin-top:10px;background:var(--soft)}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px}
+.score{font-size:56px;font-weight:800;color:var(--rich);line-height:1;font-variant-numeric:tabular-nums}
+.sum{width:100%;border-collapse:collapse;font-size:.95em;margin-top:8px}
+.sum td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:start}
+.sum td.n{font-weight:800;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><b>✍️ משחק חי · שאלות פתוחות</b><span id="me" class="me hide"></span></div>
+
+  <section id="vJoin" class="card">
+    <form id="fJoin">
+      <h1 style="font-size:1.4em">הצטרפות למשחק</h1>
+      <label>קוד המשחק (מהלוח)<input id="gcode" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
+      <label>שם מלא<input id="pname" type="text" maxlength="40" autocomplete="name" required></label>
+      <button class="btn red" type="submit">הצטרפות ←</button>
+      <p id="jErr" class="err" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="vWait" class="card wait hide">
+    <div class="e">⏳</div>
+    <b>נרשמת! מחכים שהמורה תתחיל</b>
+    <p class="mut">הסעיפים יופיעו כאן אחד אחד. כותבים תשובה ושולחים.</p>
+  </section>
+
+  <section id="vQ" class="card hide">
+    <div id="qbody"></div>
+    <div id="write">
+      <div id="fixBar" class="fixbar hide">
+        <p class="mut" style="font-size:.9em">📄 הסתכלו על המבחן שלכם בסעיף הזה.</p>
+        <div class="fixbtns"><button id="bOk" class="btn alt" type="button">✅ קיבלתי ניקוד מלא</button><button id="bFull" class="btn alt" type="button">🔁 לכתוב את כל התשובה מחדש</button></div>
+      </div>
+      <label class="mut" for="ans" id="ansLbl" style="display:block;margin-top:12px;font-size:.9em">התשובה שלי</label>
+      <textarea id="ans" maxlength="1500" placeholder="כתבו כאן את התשובה…"></textarea>
+      <div class="row"><span id="sent" class="mut"></span><button id="bSend" class="btn red" type="button">שליחה</button></div>
+    </div>
+    <div id="check" class="hide">
+      <p style="margin-top:12px"><b id="mineT">התשובה שלי:</b></p>
+      <div id="mine" class="mybox"></div>
+      <p style="margin-top:14px"><b id="chkT">✔ בדיקה עצמית לפי המחוון</b></p>
+      <p class="mut" style="font-size:.9em" id="chkS"></p>
+      <div id="comps" class="comps"></div>
+      <div id="telWrap" class="hide">
+        <label class="comp tel" id="telRow"><input type="checkbox" id="tel"><span>🚫 יש בתשובה שלי ניסוח טלאולוגי או האנשה (בזכות, בשביל, כדי ש, רוצה, צריך)</span><span class="p">‎−2 נק'</span></label>
+        <div id="reWrap" class="hide"><label class="mut" for="re" style="display:block;margin-top:8px;font-size:.9em">נסחו מחדש את המשפט, בלי טלאולוגיה ובלי האנשה:</label><textarea id="re" maxlength="800" style="min-height:90px"></textarea></div>
+      </div>
+      <div class="row" id="scRow"><span>הניקוד שלי:</span><span id="myScore" class="sc"></span></div>
+      <div id="model" class="model"></div>
+    </div>
+    <div id="qstat" class="status hide" role="status"></div>
+  </section>
+
+  <section id="vEnd" class="card hide">
+    <div class="wait" style="padding-block:10px"><div class="e">🏁</div><b>סיימנו!</b><div class="score" id="fScore"></div><p class="mut">לפי הבדיקה העצמית שלכם</p></div>
+    <table class="sum" id="fTable"></table>
+  </section>
+</div>
+
+<script src="questions.js"></script>
+<script type="module">
+import { connect } from "../fb.js";
+import { $, el, store } from "../common.js";
+import { Q, TOTAL, label, itemBody, selfScore } from "./oq.js";
+
+const params = new URLSearchParams(location.search);
+let api = null, G = null, st = null, SELF = true, FIX = false, mine = {}, reveal = {}, chk = {}, offs = [], drafts = {}, full = {};
+const show = (id) => ["vJoin", "vWait", "vQ", "vEnd"].forEach((v) => $("#" + v).classList.toggle("hide", v !== id));
+const SK = "live-open-player";
+const saved = store.get(SK);
+$("#gcode").value = params.get("g") || (saved && saved.g) || "";
+if (saved && saved.name) $("#pname").value = saved.name;
+
+$("#fJoin").onsubmit = async (e) => {
+  e.preventDefault();
+  const g = $("#gcode").value.trim(), n = $("#pname").value.trim().replace(/\s+/g, " ");
+  $("#jErr").textContent = "";
+  if (!/^\d{4}$/.test(g)) return ($("#jErr").textContent = "קוד המשחק הוא 4 ספרות.");
+  if (n.length < 2) return ($("#jErr").textContent = "כתבו שם מלא.");
+  try {
+    api = api || (await connect());
+    let host = await api.get(`games/${g}/host`);
+    for (let i = 0; !host && i < 8; i++) { await new Promise((r) => setTimeout(r, 1000)); host = await api.get(`games/${g}/host`); }
+    if (!host) return ($("#jErr").textContent = "לא נמצא משחק עם הקוד הזה. בדקו את 4 הספרות שעל הלוח.");
+    if ((await api.get(`games/${g}/kind`)) !== "open") return ($("#jErr").textContent = "הקוד הזה שייך למשחק של שאלות אמריקאיות. פתחו את הקישור שעל הלוח.");
+    await api.set(`games/${g}/players/${api.uid}`, { name: n });
+    G = g; store.set(SK, { g, name: n });
+    $("#me").textContent = n; $("#me").classList.remove("hide");
+    attach();
+  } catch (err) { console.error(err); $("#jErr").textContent = "אין חיבור לשרת המשחק. אם אתם על ה-Wi-Fi של בית הספר, עברו לגלישה סלולרית ונסו שוב."; }
+};
+
+function attach() {
+  offs.forEach((f) => typeof f === "function" && f());
+  show("vWait");
+  offs = [
+    api.on(`games/${G}/state`, (v) => { st = v; render(); }),
+    api.on(`games/${G}/reveal`, (v) => { reveal = v || {}; render(); }),
+    api.on(`games/${G}/selfcheck`, (v) => { SELF = v !== false; $("#comps").dataset.q = ""; render(); }),
+    api.on(`games/${G}/mode`, (v) => { FIX = v === "fix"; $("#comps").dataset.q = ""; render(); }),
+  ];
+  for (let i = 0; i < Q.length; i++) {
+    offs.push(api.on(`games/${G}/answers/q${i}/${api.uid}`, (v) => { if (v) mine["q" + i] = v; render(); }));
+    offs.push(api.on(`games/${G}/checks/q${i}/${api.uid}`, (v) => { if (v && !chk["q" + i]) { chk["q" + i] = { m: v.m || [], tel: v.tel || 0, re: v.re || "" }; $("#comps").dataset.q = ""; render(); } }));
+  }
+}
+
+const score = (q, r, c) => (c ? Math.max(0, Math.round((selfScore(q, r.comps, c.m) - (q.ex && c.tel ? 2 : 0)) * 100) / 100) : 0);
+
+function render() {
+  if (!st) return;
+  if (st.phase === "lobby") return show("vWait");
+  if (st.phase === "end") return renderEnd();
+  show("vQ");
+  const i = st.qi, k = "q" + i, q = Q[i], r = st.phase === "reveal" ? reveal[k] : null, my = mine[k];
+  const body = $("#qbody");
+  if (body.dataset.q !== k) {
+    body.replaceChildren(itemBody(q, i)); body.dataset.q = k;
+    $("#ans").value = drafts[k] ?? (my && my.txt) ?? "";
+    $("#comps").dataset.q = "";
+  }
+  const s = $("#qstat"); s.classList.add("hide");
+  if (!r) {
+    $("#write").classList.remove("hide"); $("#check").classList.add("hide");
+    if (st.phase === "reveal") { $("#write").classList.add("hide"); s.classList.remove("hide"); s.textContent = "רגע, המחוון נפתח…"; return; }
+    $("#fixBar").classList.toggle("hide", !FIX);
+    const isFull = full[k] ?? (my && my.kind === "full");
+    $("#bFull").textContent = isFull ? "➕ רק מה שהיה חסר" : "🔁 לכתוב את כל התשובה מחדש";
+    $("#bFull").classList.toggle("on", !!isFull);
+    $("#ansLbl").textContent = !FIX ? "התשובה שלי" : isFull ? "🔁 התשובה המלאה שלי, מחדש" : "➕ מה היה חסר בתשובה שלי?";
+    $("#ans").placeholder = !FIX || isFull ? "כתבו כאן את התשובה…" : "כתבו רק את מה שחסר בתשובה שכתבתם במבחן…";
+    const okDone = my && my.kind === "ok";
+    $("#bOk").classList.toggle("on", !!okDone);
+    $("#sent").textContent = okDone ? "✔ סימנת שקיבלת ניקוד מלא. כל הכבוד!" : my ? "✔ נשלח. אפשר לתקן ולשלוח שוב עד שהמורה פותחת את המחוון." : "";
+    $("#bSend").textContent = my && !okDone ? "עדכון" : "שליחה";
+    return;
+  }
+  $("#write").classList.add("hide"); $("#check").classList.remove("hide");
+  const ok = my && my.kind === "ok";
+  $("#mineT").textContent = !FIX ? "התשובה שלי:" : my && my.kind === "full" ? "🔁 התשובה החדשה שלי:" : "➕ מה שהוספתי:";
+  $("#mine").textContent = ok ? "✅ קיבלתי ניקוד מלא בסעיף הזה." : my ? my.txt : "לא נשלחה תשובה לסעיף הזה.";
+  const c = chk[k] || (chk[k] = { m: r.comps.map(() => 0), tel: 0, re: "" });
+  if (ok && !c.m.some(Boolean)) { c.m = r.comps.map(() => 1); saveCheck(i, true); }
+  const can = SELF && my && !ok;
+  if ($("#comps").dataset.q !== k) {
+    $("#comps").dataset.q = k;
+    $("#comps").replaceChildren(...r.comps.map((x, j) => {
+      const cb = el("input", { type: "checkbox" }); cb.checked = !!c.m[j]; cb.disabled = !can;
+      if (!SELF) cb.classList.add("hide");
+      const row = el("label", { class: "comp" + (c.m[j] ? " on" : "") }, cb, el("span", {}, x.t), el("span", { class: "p" }, `${Math.round(q.pts * x.p) / 100} נק'`));
+      cb.onchange = () => { c.m[j] = cb.checked ? 1 : 0; row.classList.toggle("on", cb.checked); saveCheck(i); };
+      return row;
+    }));
+    $("#tel").checked = !!c.tel; $("#tel").disabled = !can; $("#re").value = c.re || "";
+  }
+  const telOn = SELF && FIX && q.ex && my && !ok;
+  $("#telWrap").classList.toggle("hide", !telOn);
+  $("#telRow").classList.toggle("on", !!c.tel);
+  $("#reWrap").classList.toggle("hide", !c.tel);
+  $("#chkT").textContent = SELF ? "✔ בדיקה עצמית לפי המחוון" : "📋 רכיבי המחוון";
+  $("#chkS").textContent = !SELF ? "השוו את התשובה שלכם לרכיבים האלה." : ok ? "קיבלת ניקוד מלא, אז כל הרכיבים מסומנים." : FIX ? "סמנו כל רכיב שמופיע עכשיו בתשובה שלכם: מה שכתבתם במבחן יחד עם התיקון." : "סמנו כל רכיב שמופיע בתשובה שלכם. מותר גם במילים אחרות, אם הרעיון זהה.";
+  $("#scRow").classList.toggle("hide", !SELF);
+  $("#myScore").textContent = `${score(q, r, c)} / ${q.pts}`;
+  $("#model").replaceChildren(el("b", {}, "תשובה לדוגמה: "), r.m);
+}
+
+let saveT = null;
+function saveCheck(i, now) {
+  const k = "q" + i, q = Q[i], c = chk[k], r = reveal[k];
+  $("#myScore").textContent = `${score(q, r, c)} / ${q.pts}`;
+  clearTimeout(saveT);
+  const go = () => api.set(`games/${G}/checks/${k}/${api.uid}`, { m: c.m, s: score(q, r, c), tel: q.ex && c.tel ? 1 : 0, re: c.tel ? c.re : "" }).catch(console.error);
+  if (now) go(); else saveT = setTimeout(go, 500);
+}
+$("#tel").onchange = () => { const k = "q" + st.qi; chk[k].tel = $("#tel").checked ? 1 : 0; render(); saveCheck(st.qi); };
+$("#re").addEventListener("input", () => { const k = "q" + st.qi; chk[k].re = $("#re").value; saveCheck(st.qi); });
+
+$("#ans").addEventListener("input", () => { if (st) drafts["q" + st.qi] = $("#ans").value; });
+$("#bFull").onclick = () => { const k = "q" + st.qi, my = mine[k]; full[k] = !(full[k] ?? (my && my.kind === "full")); render(); };
+async function send(kind, txt) {
+  const i = st.qi, k = "q" + i;
+  $("#bSend").disabled = true;
+  try { const v = { txt, t: api.stamp(), kind }; await api.set(`games/${G}/answers/${k}/${api.uid}`, v); mine[k] = v; delete drafts[k]; }
+  catch (e) { console.error(e); $("#sent").textContent = "לא נשלח. נסו שוב."; }
+  $("#bSend").disabled = false; render();
+}
+$("#bOk").onclick = () => { $("#ans").value = ""; send("ok", ""); };
+$("#bSend").onclick = () => {
+  const k = "q" + st.qi, txt = $("#ans").value.trim();
+  if (txt.length < 1) return ($("#sent").textContent = "כתבו משהו לפני השליחה.");
+  const my = mine[k];
+  send(!FIX ? "ans" : (full[k] ?? (my && my.kind === "full")) ? "full" : "missing", txt);
+};
+
+function renderEnd() {
+  show("vEnd");
+  let s = 0;
+  const rows = Q.map((q, i) => {
+    const k = "q" + i, r = reveal[k], c = chk[k];
+    const has = r && mine[k] && c;
+    const v = has ? score(q, r, c) : 0; s += v;
+    return el("tr", {}, el("td", {}, label(q)), el("td", { class: "n" }, has ? `${v} / ${q.pts}` + (q.ex && c.tel ? " 🚫" : "") : "–"));
+  });
+  $("#fScore").textContent = `${Math.round(s * 10) / 10} / ${TOTAL}`;
+  $("#fTable").replaceChildren(...rows);
+}
+
+if (saved && saved.g && saved.name && (!params.get("g") || params.get("g") === saved.g)) {
+  (async () => {
+    try {
+      api = await connect();
+      const p = await api.get(`games/${saved.g}/players/${api.uid}`);
+      const ph = await api.get(`games/${saved.g}/state/phase`);
+      if (p && ph && ph !== "end") { G = saved.g; $("#me").textContent = p.name; $("#me").classList.remove("hide"); attach(); }
+    } catch {}
+  })();
+}
+</script>
+</body>
+</html>
