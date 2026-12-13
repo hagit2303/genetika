@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>איתור הגן מכל ה-DNA: אנזימי הגבלה · הנדסה גנטית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;500;700&family=Amatic+SC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#FBFCFA;--grid:#DDE7EE;--ink:#1F4D3A;--mut:#5C6F66;--hl:#F4D35E;--red:#B8423A;--card:#fff;--ok:#1E7B4D;--okbg:#E3F2E6}
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}
+body{overflow:hidden;color:var(--ink);font-family:Rubik,Arial,sans-serif;background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.deck{position:relative;height:100%}
+.s{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;gap:18px;padding:clamp(18px,4vh,48px) clamp(16px,6vw,100px) 84px clamp(16px,5vw,80px);overflow-y:auto;border-inline-start:3px double var(--red);margin-inline-start:clamp(10px,4vw,56px)}
+.s.on{display:flex}
+h1,h2,h3{font-family:"Secular One",Rubik,sans-serif;font-weight:400}
+h1{font-size:clamp(46px,7.5vw,104px);line-height:1.05}
+h2{font-size:clamp(32px,4.6vw,62px);line-height:1.12;text-wrap:balance}
+h3{font-size:clamp(24px,2.6vw,34px)}
+p,li,td,th,dd{font-size:clamp(23px,2.6vw,38px);line-height:1.42}
+.note{font-family:"Amatic SC",cursive;font-size:clamp(32px,3.8vw,54px);color:var(--red);line-height:1.05}
+.date{font-family:"Amatic SC",cursive;font-size:30px;color:var(--mut)}
+.L{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.box{background:var(--card);border:2px solid var(--ink);padding:18px 22px;position:relative}
+.box.soft{border-color:var(--grid)}
+ul,ol{padding-inline-start:30px;display:flex;flex-direction:column;gap:8px}
+.cols{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(14px,3vw,44px);align-items:center}
+.stamp{position:absolute;top:-16px;inset-inline-end:-10px;transform:rotate(-6deg);border:3px solid var(--red);color:var(--red);font-weight:700;padding:2px 10px;background:var(--paper);font-size:16px}
+.pic{background:#fff;padding:10px 10px 12px;box-shadow:0 4px 14px rgba(31,77,58,.18);display:flex;flex-direction:column;gap:6px;align-items:center;margin:0}
+.pic img{display:block;max-width:100%;max-height:52vh;object-fit:contain}
+.pic figcaption{font-size:clamp(16px,1.6vw,22px);color:var(--mut);text-align:center}
+.pics{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.pics .pic img{max-height:42vh}
+.big{text-align:center;align-items:center}
+.big .t{font-family:"Secular One",Rubik;font-size:clamp(40px,6.4vw,92px);line-height:1.15}
+.big .sub{font-size:clamp(24px,3vw,42px);color:var(--mut)}
+.def{background:var(--card);border:2px solid var(--ink);border-inline-start:12px solid var(--ink);padding:14px 20px;display:flex;flex-direction:column;gap:4px}
+.term{font-family:"Secular One",Rubik;font-size:clamp(26px,3vw,40px);line-height:1.1;color:var(--red)}
+.dd{font-size:clamp(22px,2.5vw,36px)}
+.chain{display:flex;flex-direction:column;gap:10px}
+.chain>div{background:#fff;border:2px solid var(--ink);padding:10px 18px;font-size:clamp(22px,2.5vw,36px);line-height:1.38}
+.vid{position:relative;width:min(100%,960px,calc(58vh*16/9));aspect-ratio:16/9;border:3px solid var(--ink);background:#000;align-self:center}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.rev{align-self:flex-start;cursor:pointer;font:inherit;font-weight:700;font-size:clamp(20px,2vw,28px);background:var(--ink);color:#fff;border:0;padding:10px 22px}
+.ans{visibility:hidden}.ans.show{visibility:visible}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.op{font:inherit;font-weight:700;cursor:pointer;background:var(--card);border:2px solid var(--ink);padding:14px;font-size:clamp(19px,2.1vw,30px);text-align:start}
+.op.ok{background:var(--okbg);border-color:var(--ok)}.op.no{opacity:.45;text-decoration:line-through}
+.why{visibility:hidden;color:var(--ok);font-weight:500}.why.show{visibility:visible}
+.qtag{font-family:"Amatic SC";font-size:40px;color:var(--red)}
+.btn{align-self:flex-start;background:var(--ink);color:#fff;text-decoration:none;padding:14px 28px;font-weight:700;font-size:clamp(22px,2.4vw,32px)}
+.stg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;direction:rtl}
+.stg div{background:#fff;border:3px solid var(--grid);padding:14px 10px;text-align:center;font-weight:700;font-size:clamp(18px,2.1vw,30px);color:var(--mut)}
+.stg div b{display:block;font-family:"Amatic SC";font-size:clamp(34px,3.6vw,52px);color:var(--mut);line-height:1}
+.stg div.cur{border-color:var(--ink);background:var(--ink);color:#fff}.stg div.cur b{color:var(--hl)}
+.stg div.all{border-color:var(--ink);color:var(--ink)}.stg div.all b{color:var(--red)}
+table.cur{border-collapse:collapse;width:100%;background:#fff;border:2px solid var(--ink)}
+table.cur th,table.cur td{border:1px solid var(--grid);padding:6px 12px;text-align:start;font-size:clamp(16px,1.75vw,24px);line-height:1.3}
+table.cur th{background:var(--ink);color:#fff;font-weight:500}
+table.cur tr.me td{background:#FFF6D6;font-weight:700}
+table.cur td.c{text-align:center;white-space:nowrap}
+.credit{font-size:14px;color:var(--mut)}
+.nav{position:fixed;bottom:14px;inset-inline-start:16px;display:flex;gap:8px;align-items:center;z-index:5}
+.nav button{width:46px;height:46px;cursor:pointer;font-size:22px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
+.nav span{min-width:60px;text-align:center;direction:ltr;font-family:"Amatic SC";font-size:30px}
+.prog{position:fixed;bottom:0;inset-inline:0;height:6px}.prog::after{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:var(--p,0);background:var(--ink);transition:width .4s}
+.sitebar{position:fixed;bottom:14px;inset-inline-end:16px;z-index:50;display:flex;gap:6px}
+.sitebar a{font:700 15px Rubik,Arial,sans-serif;color:#1F4D3A;background:#fff;border:2px solid #1F4D3A;padding:6px 12px;text-decoration:none}
+@media (max-width:760px){.s{justify-content:flex-start;margin-inline-start:6px}.cols{grid-template-columns:1fr}.opts{grid-template-columns:1fr}.stg{grid-template-columns:1fr 1fr}}
+@media print{body{overflow:visible;background:#fff}.s{position:relative;display:flex!important;page-break-after:always;min-height:100vh}.nav,.prog,.rev,.sitebar{display:none}.ans,.why{visibility:visible}}
+</style></head><body>
+<nav class="sitebar" aria-label="ניווט"><a href="../index.html">🏠 דף הבית</a><a href="index.html#handasa">→ לשיעור</a></nav><div class="deck">
+<section class="s"><span class="date">אנזימי הגבלה · עמוד 1</span><h1>איתור הגן מתוך כל ה-DNA</h1><p class="note">מעבירים גן מיצור איוקריוטי ליצור איוקריוטי</p><p class="credit">יחידה 2 · בקרה על ביטוי גנים והנדסה גנטית · מצגת 3 מתוך 8</p></section>
+<section class="s"><span class="date">אנזימי הגבלה · עמוד 2</span><h2>נושאי תוכנית הלימודים ביחידה</h2><table class="cur"><tr><th>נושא</th><th>בתוכנית הלימודים</th><th>מצגת</th></tr><tr class=""><td>עקרונות ההנדסה הגנטית: קוד גנטי אוניברסלי, יצור טרנסגני, DNA רקומביננטי</td><td class="c">✓</td><td class="c">1</td></tr><tr class=""><td>איתור ובידוד גן דרך RNA שליח: תעתוק במהופך ו-cDNA</td><td class="c">✓</td><td class="c">2</td></tr><tr class="me"><td>אנזימי הגבלה: אתר הגבלה, פלינדרום, קצוות דביקים וקצוות חלקים</td><td class="c">✓</td><td class="c">3</td></tr><tr class=""><td>הפרדת מקטעי DNA באלקטרופורזה בג'ל</td><td class="c">✓</td><td class="c">4</td></tr><tr class=""><td>הגברת DNA בשיטת PCR: תחלים, DNA פולימראז עמיד בחום</td><td class="c">✓</td><td class="c">5</td></tr><tr class=""><td>נשאים: פלסמיד, נגיף, ליגאז, אתר בקרה, גן בורר וגן מדווח</td><td class="c">✓</td><td class="c">6</td></tr><tr class=""><td>החדרה: טרנספורמציה, בקטריופאג', ליפוזום, אגרובקטריום, רובה חלקיקים</td><td class="c">✓</td><td class="c">6</td></tr><tr class=""><td>דוגמה מלאה: ייצור אינסולין בחיידקים</td><td class="c">✓</td><td class="c">7</td></tr><tr class=""><td>עריכת גנים: קריספר-קאס 9</td><td class="c">העשרה</td><td class="c">8</td></tr></table><p class="credit">השורה המודגשת: הנושא של המצגת הזאת. קריספר הוא העשרה.</p></section>
+<section class="s"><span class="date">אנזימי הגבלה · עמוד 3</span><h2>איפה אנחנו בתהליך?</h2><div class="stg"><div class="cur"><b>1</b>איתור הגן</div><div class="cur"><b>2</b>בידוד הגן</div><div class=""><b>3</b>קישור הגן לנשא</div><div class=""><b>4</b>החדרה לאורגניזם המקבל</div></div><p>שוב שלבים ① ו-②, אבל הפעם מתחילים מכל ה-DNA של התא.</p></section>
+<section class="s"><span class="date">אנזימי הגבלה · עמוד 4</span><span class="qtag">❓ מה אתם הייתם עושים?</span><div class="box"><p>ה-DNA של תא אדם ארוך מאוד, והגן הרצוי הוא קטע קטן בתוכו. איך מוציאים ממנו רק את הגן?</p></div><button class="rev">הצגת התשובה</button><div class="box ans" style="border-color:var(--ok)"><p>צריך "מספריים" שחותכים את ה-DNA במקומות קבועים וידועים. המספריים האלה הם <b>אנזימי הגבלה</b>.</p></div></section>
+<section class="s"><span class="date">אנזימי הגבלה · עמוד 5</span><h2>המספריים של אדוארד ✂️</h2><figure class="pic"><img src="assets/hg/scissors.jpg" alt="אנזימי הגבלה: המספריים הביולוגיים" loading="lazy"><figcaption>אנזימי הגבלה: המספריים הביולוגיים</figcaption></figure></section>
+<section class="s"><span class="date">אנזימי הגבלה · עמוד 6</span><h2>מאיפה הגיעו אנזימי ההגבלה?</h2><div class="cols"><div class="box"><ul><li>בקטריופאג'ים הם נגיפים שתוקפים חיידקים ומחדירים לתוכם את ה-DNA שלהם.</li><li>בחיידקים יש אנזימים שחותכים DNA זר, וכך מגבילים את התרבות הנגיף. לכן נקראים <b>אנזימי הגבלה</b>.</li><li>ה-DNA של החיידק עצמו מוגן מחיתוך: באתרים האלה בסיסים מסוימים (A או C) עברו מתילציה.</li></ul></div><figure class="pic"><img src="assets/hg/phage-tem.jpg" alt="בקטריופאג&#x27;ים נצמדים לחיידק (מיקרוסקופ אלקטרונים)" loading="lazy"><figcaption>בקטריופאג'ים נצמדים לחיידק (מיקרוסקופ אלקטרונים)</figcaption></figure></div></section>
+<section class="s"><span class="date">אנזימי הגבלה · עמוד 7</span><h2>🎬 צפו: אנזים ההגבלה EcoRI בפעולה</h2><p class="note" style="font-size:clamp(26px,3vw,40px)">אנימציה של Drew Berry: עקבו אחרי האנזים עד שהוא נקשר לרצף שלו וחותך.</p><div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/aA5fyWJh5S0" title="Restriction Enzyme EcoRI (Drew Berry, WEHI)" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div><p class="credit">Restriction Enzyme EcoRI (Drew Berry, WEHI) · <a href="https://www.youtube.com/watch?v=aA5fyWJh5S0" target="_blank" rel="noopener">פתיחה ביוטיוב</a></p></section>
+<section class="s"><span class="date">אנזימי הגבלה · עמוד 8</span><h2>איך פועלים אנזימי הגבלה?</h2><div class="def"><span class="term">אתר הגבלה</span><span class="dd">רצף ייחודי של 4 עד 8 נוקלאוטידים ב-DNA דו-גדילי, שאנזים מסוים מזהה וחותך בו את שני הגדילים.</span></div><div class="def"><span class="term">פלינדרום</span><span class="dd">באתר ההגבלה הרצף בגדיל אחד, כשקוראים אותו מ-'5 ל-'3, זהה לרצף בגדיל המשלים כשקוראים אותו מ-'5 ל-'3. כמו "ילד כותב בתוך דלי".</span></div><div class="def"><span class="term">ספציפיות</span><span class="dd">כל אנזים חותך רק ברצף שלו. אותו אנזים חותך באותו רצף בכל DNA, של חיידק, צמח או אדם.</span></div></section>
+<section class="s"><span class="date">אנזימי הגבלה · עמוד 9</span><h2>יש מאות אנזימי הגבלה</h2><div class="cols"><div class="box"><ul><li>השוני ביניהם: ברצף אתר החיתוך, במספר הבסיסים באתר (4, 6 או 8), ובאופי החיתוך: מדורג או ישר.</li></ul></div><figure class="pic"><img src="assets/hg/re-table.jpg" alt="כל אנזים, החיידק שממנו בודד, והרצף שהוא חותך" loading="lazy"><figcaption>כל אנזים, החיידק שממנו בודד, והרצף שהוא חותך</figcaption></figure></div></section>
+<section class="s"><span class="date">אנזימי הגבלה · עמוד 10</span><h2>שני סוגי חיתוך</h2><div class="pics"><figure class="pic"><img src="assets/hg/sticky.jpg" alt="חיתוך מדורג: קצוות דביקים" loading="lazy"><figcaption>חיתוך מדורג: קצוות דביקים</figcaption></figure><figure class="pic"><img src="assets/hg/blunt.jpg" alt="חיתוך ישר: קצוות חלקים" loading="lazy"><figcaption>חיתוך ישר: קצוות חלקים</figcaption></figure></div><div class="box soft"><p><b>קצוות דביקים</b> הם קטעים חד-גדיליים קצרים, שיכולים ליצור קשרי מימן עם קצוות משלימים שנחתכו באותו אנזים.</p></div></section>
+<section class="s"><span class="date">אנזימי הגבלה · עמוד 11</span><h2>🎬 צפו: אנזימי הגבלה וקצוות דביקים</h2><p class="note" style="font-size:clamp(26px,3vw,40px)">למה חשוב לחתוך את הגן ואת הנשא באותו אנזים?</p><div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/Ik_Pxht1LM0" title="Restriction Enzymes (Katie Porter)" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div><p class="credit">Restriction Enzymes (Katie Porter) · <a href="https://www.youtube.com/watch?v=Ik_Pxht1LM0" target="_blank" rel="noopener">פתיחה ביוטיוב</a></p></section>
+<section class="s"><span class="date">אנזימי הגבלה · עמוד 12</span><h2>יצירת מולקולה רקומביננטית</h2><figure class="pic"><img src="assets/hg/re-cut.jpg" alt="אותו אנזים חותך שני DNA שונים, והקצוות הדביקים מתאימים זה לזה" loading="lazy"><figcaption>אותו אנזים חותך שני DNA שונים, והקצוות הדביקים מתאימים זה לזה</figcaption></figure></section>
+<section class="s"><span class="date">אנזימי הגבלה · עמוד 13</span><span class="qtag">❓ שאלה</span><div class="box"><p>חותכים DNA באנזים הגבלה שיש לו 3 אתרי חיתוך במולקולה ליניארית. לכמה מקטעים ייחתך ה-DNA? ואם יש 2 אתרים?</p></div><button class="rev">הצגת התשובה</button><div class="box ans" style="border-color:var(--ok)"><p>3 אתרים ← <b>4 מקטעים</b>. 2 אתרים ← <b>3 מקטעים</b>. במולקולה ליניארית: מספר המקטעים = מספר אתרי החיתוך + 1. (בפלסמיד מעגלי: מספר המקטעים = מספר האתרים.)</p></div></section>
+<section class="s"><span class="date">אנזימי הגבלה · עמוד 14</span><span class="qtag">❓ ועכשיו?</span><div class="box"><p>חתכנו את כל ה-DNA לאלפי מקטעים, ואחד מהם הוא הגן שלנו. איך נפריד בין המקטעים ונמצא אותו?</p></div><button class="rev">הצגת התשובה</button><div class="box ans" style="border-color:var(--ok)"><p>מפרידים את המקטעים לפי <b>האורך</b> שלהם, בשיטה שנקראת <b>אלקטרופורזה בג'ל</b>. זו המצגת הבאה. 🐘🐭</p></div></section>
+<section class="s k-q"><span class="date">אנזימי הגבלה · עמוד 15</span><span class="qtag">✋ בדקו את עצמכם</span><h2 style="font-size:clamp(28px,3.6vw,48px)">איזה משפט <u>אינו</u> נכון לגבי אנזימי הגבלה?</h2><div class="opts"><button class="op" data-ok="0">משמשים בחיידקים כמנגנון הגנה מפני בקטריופאג'ים</button><button class="op" data-ok="1">יוצרים תמיד קצוות דביקים</button><button class="op" data-ok="0">מזהים רצפים ייחודיים ב-DNA</button><button class="op" data-ok="0">שימושיים בהנדסה גנטית</button></div><p class="why">✓ יש אנזימים שחותכים חיתוך ישר ויוצרים קצוות חלקים. (אורה כהנא, עמ' 128, שאלה 1)</p></section>
+<section class="s"><span class="date">אנזימי הגבלה · עמוד 16</span><span class="note">עכשיו תורכם ✍️</span><h2>תרגול: חיתוך רצף, ספירת מקטעים, קצוות דביקים ושאלות בגרות.</h2><p>בסוף התרגול: הורדת קובץ PDF, או הגשה במרכז המשימות.</p><a class="btn" href="hg3-restriction-lab.html">לתרגול ←</a></section>
+<section class="s"><span class="date">אנזימי הגבלה · עמוד 17</span><h2>מה רשמנו ביומן</h2><div class="cols" style="align-items:start"><div class="box"><ul><li>אנזימי הגבלה התגלו בחיידקים, שם הם חותכים DNA של בקטריופאג'ים.</li><li>כל אנזים מזהה אתר הגבלה של 4 עד 8 נוקלאוטידים, ברצף פלינדרומי.</li><li>חיתוך מדורג יוצר קצוות דביקים, חיתוך ישר יוצר קצוות חלקים.</li><li>חיתוך הגן והנשא באותו אנזים יוצר קצוות משלימים.</li></ul></div><div class="box soft"><h3>מושגים לחזרה</h3><p>אנזים הגבלה · אתר הגבלה · פלינדרום · קצוות דביקים · קצוות חלקים · בקטריופאג' · מתילציה</p></div></div><p class="note">הבא בתור: אלקטרופורזה בג'ל</p><p class="credit">על בסיס: מצגות חגית ברגמן (הנדסה גנטית תשפ"ג ותשפ"ו, סיכום שלבים, PCR, אלקטרופורזה, קריספר); אורה כהנא, "בקרה על ביטוי הגנים והנדסה גנטית", המרכז הארצי למורי הביולוגיה, 2018. סרטונים: יוטיוב, לפי היוצרים המצוינים.</p></section>
+</div>
+<div class="prog" id="prog"></div>
+<div class="nav"><button id="prev" aria-label="עמוד קודם">→</button><span id="cnt"></span><button id="next" aria-label="עמוד הבא">←</button></div>
+<script src="nav.js"></script></body></html>

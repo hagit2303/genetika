@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>איתור ובידוד דרך RNA שליח: cDNA · הנדסה גנטית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;500;700&family=Amatic+SC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#FBFCFA;--grid:#DDE7EE;--ink:#1F4D3A;--mut:#5C6F66;--hl:#F4D35E;--red:#B8423A;--card:#fff;--ok:#1E7B4D;--okbg:#E3F2E6}
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}
+body{overflow:hidden;color:var(--ink);font-family:Rubik,Arial,sans-serif;background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.deck{position:relative;height:100%}
+.s{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;gap:18px;padding:clamp(18px,4vh,48px) clamp(16px,6vw,100px) 84px clamp(16px,5vw,80px);overflow-y:auto;border-inline-start:3px double var(--red);margin-inline-start:clamp(10px,4vw,56px)}
+.s.on{display:flex}
+h1,h2,h3{font-family:"Secular One",Rubik,sans-serif;font-weight:400}
+h1{font-size:clamp(46px,7.5vw,104px);line-height:1.05}
+h2{font-size:clamp(32px,4.6vw,62px);line-height:1.12;text-wrap:balance}
+h3{font-size:clamp(24px,2.6vw,34px)}
+p,li,td,th,dd{font-size:clamp(23px,2.6vw,38px);line-height:1.42}
+.note{font-family:"Amatic SC",cursive;font-size:clamp(32px,3.8vw,54px);color:var(--red);line-height:1.05}
+.date{font-family:"Amatic SC",cursive;font-size:30px;color:var(--mut)}
+.L{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.box{background:var(--card);border:2px solid var(--ink);padding:18px 22px;position:relative}
+.box.soft{border-color:var(--grid)}
+ul,ol{padding-inline-start:30px;display:flex;flex-direction:column;gap:8px}
+.cols{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(14px,3vw,44px);align-items:center}
+.stamp{position:absolute;top:-16px;inset-inline-end:-10px;transform:rotate(-6deg);border:3px solid var(--red);color:var(--red);font-weight:700;padding:2px 10px;background:var(--paper);font-size:16px}
+.pic{background:#fff;padding:10px 10px 12px;box-shadow:0 4px 14px rgba(31,77,58,.18);display:flex;flex-direction:column;gap:6px;align-items:center;margin:0}
+.pic img{display:block;max-width:100%;max-height:52vh;object-fit:contain}
+.pic figcaption{font-size:clamp(16px,1.6vw,22px);color:var(--mut);text-align:center}
+.pics{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.pics .pic img{max-height:42vh}
+.big{text-align:center;align-items:center}
+.big .t{font-family:"Secular One",Rubik;font-size:clamp(40px,6.4vw,92px);line-height:1.15}
+.big .sub{font-size:clamp(24px,3vw,42px);color:var(--mut)}
+.def{background:var(--card);border:2px solid var(--ink);border-inline-start:12px solid var(--ink);padding:14px 20px;display:flex;flex-direction:column;gap:4px}
+.term{font-family:"Secular One",Rubik;font-size:clamp(26px,3vw,40px);line-height:1.1;color:var(--red)}
+.dd{font-size:clamp(22px,2.5vw,36px)}
+.chain{display:flex;flex-direction:column;gap:10px}
+.chain>div{background:#fff;border:2px solid var(--ink);padding:10px 18px;font-size:clamp(22px,2.5vw,36px);line-height:1.38}
+.vid{position:relative;width:min(100%,960px,calc(58vh*16/9));aspect-ratio:16/9;border:3px solid var(--ink);background:#000;align-self:center}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.rev{align-self:flex-start;cursor:pointer;font:inherit;font-weight:700;font-size:clamp(20px,2vw,28px);background:var(--ink);color:#fff;border:0;padding:10px 22px}
+.ans{visibility:hidden}.ans.show{visibility:visible}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.op{font:inherit;font-weight:700;cursor:pointer;background:var(--card);border:2px solid var(--ink);padding:14px;font-size:clamp(19px,2.1vw,30px);text-align:start}
+.op.ok{background:var(--okbg);border-color:var(--ok)}.op.no{opacity:.45;text-decoration:line-through}
+.why{visibility:hidden;color:var(--ok);font-weight:500}.why.show{visibility:visible}
+.qtag{font-family:"Amatic SC";font-size:40px;color:var(--red)}
+.btn{align-self:flex-start;background:var(--ink);color:#fff;text-decoration:none;padding:14px 28px;font-weight:700;font-size:clamp(22px,2.4vw,32px)}
+.stg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;direction:rtl}
+.stg div{background:#fff;border:3px solid var(--grid);padding:14px 10px;text-align:center;font-weight:700;font-size:clamp(18px,2.1vw,30px);color:var(--mut)}
+.stg div b{display:block;font-family:"Amatic SC";font-size:clamp(34px,3.6vw,52px);color:var(--mut);line-height:1}
+.stg div.cur{border-color:var(--ink);background:var(--ink);color:#fff}.stg div.cur b{color:var(--hl)}
+.stg div.all{border-color:var(--ink);color:var(--ink)}.stg div.all b{color:var(--red)}
+table.cur{border-collapse:collapse;width:100%;background:#fff;border:2px solid var(--ink)}
+table.cur th,table.cur td{border:1px solid var(--grid);padding:6px 12px;text-align:start;font-size:clamp(16px,1.75vw,24px);line-height:1.3}
+table.cur th{background:var(--ink);color:#fff;font-weight:500}
+table.cur tr.me td{background:#FFF6D6;font-weight:700}
+table.cur td.c{text-align:center;white-space:nowrap}
+.credit{font-size:14px;color:var(--mut)}
+.nav{position:fixed;bottom:14px;inset-inline-start:16px;display:flex;gap:8px;align-items:center;z-index:5}
+.nav button{width:46px;height:46px;cursor:pointer;font-size:22px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
+.nav span{min-width:60px;text-align:center;direction:ltr;font-family:"Amatic SC";font-size:30px}
+.prog{position:fixed;bottom:0;inset-inline:0;height:6px}.prog::after{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:var(--p,0);background:var(--ink);transition:width .4s}
+.sitebar{position:fixed;bottom:14px;inset-inline-end:16px;z-index:50;display:flex;gap:6px}
+.sitebar a{font:700 15px Rubik,Arial,sans-serif;color:#1F4D3A;background:#fff;border:2px solid #1F4D3A;padding:6px 12px;text-decoration:none}
+@media (max-width:760px){.s{justify-content:flex-start;margin-inline-start:6px}.cols{grid-template-columns:1fr}.opts{grid-template-columns:1fr}.stg{grid-template-columns:1fr 1fr}}
+@media print{body{overflow:visible;background:#fff}.s{position:relative;display:flex!important;page-break-after:always;min-height:100vh}.nav,.prog,.rev,.sitebar{display:none}.ans,.why{visibility:visible}}
+</style></head><body>
+<nav class="sitebar" aria-label="ניווט"><a href="../index.html">🏠 דף הבית</a><a href="index.html#handasa">→ לשיעור</a></nav><div class="deck">
+<section class="s"><span class="date">cDNA · עמוד 1</span><h1>איתור ובידוד הגן: מ-RNA שליח ל-cDNA</h1><p class="note">מעבירים גן מיצור איוקריוטי (אדם) ליצור פרוקריוטי (חיידק)</p><p class="credit">יחידה 2 · בקרה על ביטוי גנים והנדסה גנטית · מצגת 2 מתוך 8</p></section>
+<section class="s"><span class="date">cDNA · עמוד 2</span><h2>נושאי תוכנית הלימודים ביחידה</h2><table class="cur"><tr><th>נושא</th><th>בתוכנית הלימודים</th><th>מצגת</th></tr><tr class=""><td>עקרונות ההנדסה הגנטית: קוד גנטי אוניברסלי, יצור טרנסגני, DNA רקומביננטי</td><td class="c">✓</td><td class="c">1</td></tr><tr class="me"><td>איתור ובידוד גן דרך RNA שליח: תעתוק במהופך ו-cDNA</td><td class="c">✓</td><td class="c">2</td></tr><tr class=""><td>אנזימי הגבלה: אתר הגבלה, פלינדרום, קצוות דביקים וקצוות חלקים</td><td class="c">✓</td><td class="c">3</td></tr><tr class=""><td>הפרדת מקטעי DNA באלקטרופורזה בג'ל</td><td class="c">✓</td><td class="c">4</td></tr><tr class=""><td>הגברת DNA בשיטת PCR: תחלים, DNA פולימראז עמיד בחום</td><td class="c">✓</td><td class="c">5</td></tr><tr class=""><td>נשאים: פלסמיד, נגיף, ליגאז, אתר בקרה, גן בורר וגן מדווח</td><td class="c">✓</td><td class="c">6</td></tr><tr class=""><td>החדרה: טרנספורמציה, בקטריופאג', ליפוזום, אגרובקטריום, רובה חלקיקים</td><td class="c">✓</td><td class="c">6</td></tr><tr class=""><td>דוגמה מלאה: ייצור אינסולין בחיידקים</td><td class="c">✓</td><td class="c">7</td></tr><tr class=""><td>עריכת גנים: קריספר-קאס 9</td><td class="c">העשרה</td><td class="c">8</td></tr></table><p class="credit">השורה המודגשת: הנושא של המצגת הזאת. קריספר הוא העשרה.</p></section>
+<section class="s"><span class="date">cDNA · עמוד 3</span><h2>איפה אנחנו בתהליך?</h2><div class="stg"><div class="cur"><b>1</b>איתור הגן</div><div class="cur"><b>2</b>בידוד הגן</div><div class=""><b>3</b>קישור הגן לנשא</div><div class=""><b>4</b>החדרה לאורגניזם המקבל</div></div><p>אנחנו בשלבים ① ו-②: איפה הגן, ואיך משיגים אותו בצורה שחיידק יוכל להשתמש בה.</p></section>
+<section class="s"><span class="date">cDNA · עמוד 4</span><span class="qtag">❓ מה הבעיה?</span><div class="box"><p>רוצים שחיידק ייצר חלבון של אדם. מה עלול להשתבש אם נחדיר לחיידק את הגן כמו שהוא ב-DNA של האדם?</p></div><button class="rev">הצגת התשובה</button><div class="box ans" style="border-color:var(--ok)"><p>בגנים של איוקריוטים יש <b>אינטרונים</b>. בחיידקים <b>אין שחבור</b>, ולכן האינטרונים יתורגמו יחד עם האקסונים, והחלבון שייווצר לא יהיה החלבון הרצוי.</p></div></section>
+<section class="s"><span class="date">cDNA · עמוד 5</span><h2>נזכרים בשחבור</h2><div class="box"><ul><li>בגרעין: הגן מתועתק ל-<b>pre-mRNA</b> (מכיל אקסונים ואינטרונים).</li><li>בשחבור מוצאים האינטרונים ומחוברים האקסונים.</li><li>לציטופלסמה יוצא <b>RNA שליח בשל</b>: רק הרצף שמתורגם לחלבון.</li></ul></div><p class="note">לכן הכי פשוט ללכת ל-RNA השליח: הוא כבר "חתוך" ומכיל רק את המידע לחלבון.</p></section>
+<section class="s"><span class="date">cDNA · עמוד 6</span><span class="qtag">❓ שאלה</span><div class="box"><p>ביצורים איוקריוטיים, היכן נמצא את ה-pre-mRNA והיכן את ה-RNA השליח הבשל?</p></div><button class="rev">הצגת התשובה</button><div class="box ans" style="border-color:var(--ok)"><p>pre-mRNA נמצא <b>בגרעין</b> (שם מתרחשים התעתוק והשחבור). RNA שליח בשל נמצא <b>בציטופלסמה</b>. לכן מפיקים RNA שליח מהציטופלסמה.</p></div></section>
+<section class="s"><span class="date">cDNA · עמוד 7</span><h2>מאילו תאים נפיק את ה-RNA השליח?</h2><div class="cols"><div class="box"><ul><li>DNA יש בכל תאי הגוף, אבל RNA שליח של גן נמצא רק בתאים שבהם הגן <b>מתבטא</b>.</li><li>לאינסולין: מפיקים RNA שליח מ<b>תאי β בלבלב</b>. לעמילאז של הרוק: מתאי בלוטות הרוק.</li></ul></div><figure class="pic"><img src="assets/hg/islets.jpg" alt="הלבלב: תאי β באיי לנגרהנס מייצרים אינסולין" loading="lazy"><figcaption>הלבלב: תאי β באיי לנגרהנס מייצרים אינסולין</figcaption></figure></div></section>
+<section class="s"><span class="date">cDNA · עמוד 8</span><span class="qtag">❓ רגע, יש עוד בעיה</span><div class="box"><p>חיידק לא יכול להשתמש ב-RNA שליח כדי לשכפל את הגן ולהעביר אותו לצאצאים. מה צריך לעשות?</p></div><button class="rev">הצגת התשובה</button><div class="box ans" style="border-color:var(--ok)"><p>צריך להפוך את ה-RNA השליח ל-<b>DNA</b>. הדוגמה המרכזית היא DNA ← RNA ← חלבון. האם יש יצורים שיודעים לעשות את הדרך ההפוכה, מ-RNA ל-DNA?</p></div></section>
+<section class="s big"><span class="date">cDNA · עמוד 9</span><p class="t">📞 רטרו-טלפון, רטרו-אופנה...</p><p class="sub">ורטרו-וירוסים: הולכים אחורה, מ-RNA ל-DNA</p></section>
+<section class="s"><span class="date">cDNA · עמוד 10</span><h2>רטרו-וירוסים</h2><div class="cols"><div class="box"><ul><li>החומר התורשתי של רטרו-וירוס (למשל HIV) הוא RNA.</li><li>לנגיף יש אנזים, <b>רברס טרנסקריפטאז</b> (מתעתק במהופך), שמשתמש ב-RNA כתבנית ליצירת גדיל DNA משלים.</li><li>על גילוי האנזים זכו טמין ובולטימור בפרס נובל לרפואה ב-1975.</li></ul></div><figure class="pic"><img src="assets/hg/retro-cycle.jpg" alt="מחזור ההדבקה של רטרו-וירוס" loading="lazy"><figcaption>מחזור ההדבקה של רטרו-וירוס</figcaption></figure></div></section>
+<section class="s"><span class="date">cDNA · עמוד 11</span><h2>🎬 צפו: תעתוק במהופך ברטרו-וירוס</h2><p class="note" style="font-size:clamp(26px,3vw,40px)">שימו לב: מה התבנית, ומה נוצר?</p><div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/eS1GODinO8w" title="Retrovirus reverse transcription" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div><p class="credit">Retrovirus reverse transcription · <a href="https://www.youtube.com/watch?v=eS1GODinO8w" target="_blank" rel="noopener">פתיחה ביוטיוב</a></p></section>
+<section class="s"><span class="date">cDNA · עמוד 12</span><h2>יצירת cDNA במעבדה</h2><div class="chain"><div>① מפיקים RNA שליח בשל מהציטופלסמה של תאים שמבטאים את הגן.</div><div>② רברס טרנסקריפטאז בונה גדיל DNA משלים ל-RNA. נוצרת מולקולה היברידית RNA-DNA.</div><div>③ מפרקים את גדיל ה-RNA.</div><div>④ DNA פולימראז בונה את הגדיל השני. מתקבל DNA דו-גדילי: <b>cDNA</b> (DNA משלים).</div></div></section>
+<section class="s"><span class="date">cDNA · עמוד 13</span><h2>יצירת DNA משלים</h2><figure class="pic"><img src="assets/hg/cdna-steps.jpg" alt="תעתוק במהופך ← פירוק ה-RNA ← ייצור הגדיל השני" loading="lazy"><figcaption>תעתוק במהופך ← פירוק ה-RNA ← ייצור הגדיל השני</figcaption></figure></section>
+<section class="s"><span class="date">cDNA · עמוד 14</span><h2>🎬 צפו: cDNA</h2><p class="note" style="font-size:clamp(26px,3vw,40px)">מה ההבדל בין הגן ב-DNA של התא לבין ה-cDNA?</p><div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/rKPJpxCW2qw" title="cDNA | Complementary DNA (Biotech Review)" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div><p class="credit">cDNA | Complementary DNA (Biotech Review) · <a href="https://www.youtube.com/watch?v=rKPJpxCW2qw" target="_blank" rel="noopener">פתיחה ביוטיוב</a></p></section>
+<section class="s"><span class="date">cDNA · עמוד 15</span><h2>היתרון של cDNA</h2><div class="def"><span class="term">cDNA</span><span class="dd">DNA דו-גדילי שנבנה לפי תבנית של RNA שליח בשל. אין בו אינטרונים, ויש בו רק הרצף שמתורגם לחלבון.</span></div><div class="def"><span class="term">מתי משתמשים בו?</span><span class="dd">כשמעבירים גן של איוקריוט ל<b>חיידק</b>, שאין בו שחבור.</span></div><div class="def"><span class="term">ומה כשהמקבל איוקריוטי?</span><span class="dd">בתאי שמרים, צמח או בעל חיים יש שחבור, ולכן אפשר להעביר גם את הגן כמו שהוא ב-DNA. על זה במצגת הבאה.</span></div></section>
+<section class="s k-q"><span class="date">cDNA · עמוד 16</span><span class="qtag">✋ בדקו את עצמכם</span><h2 style="font-size:clamp(28px,3.6vw,48px)">מאילו תאים כדאי להפיק RNA שליח כדי לבודד את הגן לעמילאז של הרוק?</h2><div class="opts"><button class="op" data-ok="0">תאי דם אדומים</button><button class="op" data-ok="1">תאי בלוטות הרוק</button><button class="op" data-ok="0">כל תא בגוף, כי בכל תא יש את הגן</button><button class="op" data-ok="0">תאי β בלבלב</button></div><p class="why">✓ RNA שליח של הגן נמצא רק בתאים שבהם הגן מתבטא: בתאי בלוטות הרוק.</p></section>
+<section class="s"><span class="date">cDNA · עמוד 17</span><span class="note">עכשיו תורכם ✍️</span><h2>תרגול: שלבי יצירת cDNA, מאיפה מפיקים RNA שליח, ושאלות בגרות.</h2><p>בסוף התרגול: הורדת קובץ PDF, או הגשה במרכז המשימות.</p><a class="btn" href="hg2-cdna-lab.html">לתרגול ←</a></section>
+<section class="s"><span class="date">cDNA · עמוד 18</span><h2>מה רשמנו ביומן</h2><div class="cols" style="align-items:start"><div class="box"><ul><li>לחיידק אין שחבור, ולכן מעבירים אליו גן של איוקריוט בלי אינטרונים.</li><li>מפיקים RNA שליח בשל מהציטופלסמה של תאים שמבטאים את הגן.</li><li>רברס טרנסקריפטאז (מרטרו-וירוסים) בונה DNA לפי תבנית RNA.</li><li>התוצר: cDNA, DNA דו-גדילי בלי אינטרונים.</li></ul></div><div class="box soft"><h3>מושגים לחזרה</h3><p>שחבור · אינטרון · אקסון · pre-mRNA · RNA שליח בשל · רטרו-וירוס · רברס טרנסקריפטאז · cDNA</p></div></div><p class="note">הבא בתור: איתור הגן מכל ה-DNA: אנזימי הגבלה</p><p class="credit">על בסיס: מצגות חגית ברגמן (הנדסה גנטית תשפ"ג ותשפ"ו, סיכום שלבים, PCR, אלקטרופורזה, קריספר); אורה כהנא, "בקרה על ביטוי הגנים והנדסה גנטית", המרכז הארצי למורי הביולוגיה, 2018. סרטונים: יוטיוב, לפי היוצרים המצוינים.</p></section>
+</div>
+<div class="prog" id="prog"></div>
+<div class="nav"><button id="prev" aria-label="עמוד קודם">→</button><span id="cnt"></span><button id="next" aria-label="עמוד הבא">←</button></div>
+<script src="nav.js"></script></body></html>

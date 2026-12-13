@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>סיכום: מאינסולין לחיידק · הנדסה גנטית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;500;700&family=Amatic+SC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#FBFCFA;--grid:#DDE7EE;--ink:#1F4D3A;--mut:#5C6F66;--hl:#F4D35E;--red:#B8423A;--card:#fff;--ok:#1E7B4D;--okbg:#E3F2E6}
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}
+body{overflow:hidden;color:var(--ink);font-family:Rubik,Arial,sans-serif;background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.deck{position:relative;height:100%}
+.s{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;gap:18px;padding:clamp(18px,4vh,48px) clamp(16px,6vw,100px) 84px clamp(16px,5vw,80px);overflow-y:auto;border-inline-start:3px double var(--red);margin-inline-start:clamp(10px,4vw,56px)}
+.s.on{display:flex}
+h1,h2,h3{font-family:"Secular One",Rubik,sans-serif;font-weight:400}
+h1{font-size:clamp(46px,7.5vw,104px);line-height:1.05}
+h2{font-size:clamp(32px,4.6vw,62px);line-height:1.12;text-wrap:balance}
+h3{font-size:clamp(24px,2.6vw,34px)}
+p,li,td,th,dd{font-size:clamp(23px,2.6vw,38px);line-height:1.42}
+.note{font-family:"Amatic SC",cursive;font-size:clamp(32px,3.8vw,54px);color:var(--red);line-height:1.05}
+.date{font-family:"Amatic SC",cursive;font-size:30px;color:var(--mut)}
+.L{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.box{background:var(--card);border:2px solid var(--ink);padding:18px 22px;position:relative}
+.box.soft{border-color:var(--grid)}
+ul,ol{padding-inline-start:30px;display:flex;flex-direction:column;gap:8px}
+.cols{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(14px,3vw,44px);align-items:center}
+.stamp{position:absolute;top:-16px;inset-inline-end:-10px;transform:rotate(-6deg);border:3px solid var(--red);color:var(--red);font-weight:700;padding:2px 10px;background:var(--paper);font-size:16px}
+.pic{background:#fff;padding:10px 10px 12px;box-shadow:0 4px 14px rgba(31,77,58,.18);display:flex;flex-direction:column;gap:6px;align-items:center;margin:0}
+.pic img{display:block;max-width:100%;max-height:52vh;object-fit:contain}
+.pic figcaption{font-size:clamp(16px,1.6vw,22px);color:var(--mut);text-align:center}
+.pics{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.pics .pic img{max-height:42vh}
+.big{text-align:center;align-items:center}
+.big .t{font-family:"Secular One",Rubik;font-size:clamp(40px,6.4vw,92px);line-height:1.15}
+.big .sub{font-size:clamp(24px,3vw,42px);color:var(--mut)}
+.def{background:var(--card);border:2px solid var(--ink);border-inline-start:12px solid var(--ink);padding:14px 20px;display:flex;flex-direction:column;gap:4px}
+.term{font-family:"Secular One",Rubik;font-size:clamp(26px,3vw,40px);line-height:1.1;color:var(--red)}
+.dd{font-size:clamp(22px,2.5vw,36px)}
+.chain{display:flex;flex-direction:column;gap:10px}
+.chain>div{background:#fff;border:2px solid var(--ink);padding:10px 18px;font-size:clamp(22px,2.5vw,36px);line-height:1.38}
+.vid{position:relative;width:min(100%,960px,calc(58vh*16/9));aspect-ratio:16/9;border:3px solid var(--ink);background:#000;align-self:center}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.rev{align-self:flex-start;cursor:pointer;font:inherit;font-weight:700;font-size:clamp(20px,2vw,28px);background:var(--ink);color:#fff;border:0;padding:10px 22px}
+.ans{visibility:hidden}.ans.show{visibility:visible}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.op{font:inherit;font-weight:700;cursor:pointer;background:var(--card);border:2px solid var(--ink);padding:14px;font-size:clamp(19px,2.1vw,30px);text-align:start}
+.op.ok{background:var(--okbg);border-color:var(--ok)}.op.no{opacity:.45;text-decoration:line-through}
+.why{visibility:hidden;color:var(--ok);font-weight:500}.why.show{visibility:visible}
+.qtag{font-family:"Amatic SC";font-size:40px;color:var(--red)}
+.btn{align-self:flex-start;background:var(--ink);color:#fff;text-decoration:none;padding:14px 28px;font-weight:700;font-size:clamp(22px,2.4vw,32px)}
+.stg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;direction:rtl}
+.stg div{background:#fff;border:3px solid var(--grid);padding:14px 10px;text-align:center;font-weight:700;font-size:clamp(18px,2.1vw,30px);color:var(--mut)}
+.stg div b{display:block;font-family:"Amatic SC";font-size:clamp(34px,3.6vw,52px);color:var(--mut);line-height:1}
+.stg div.cur{border-color:var(--ink);background:var(--ink);color:#fff}.stg div.cur b{color:var(--hl)}
+.stg div.all{border-color:var(--ink);color:var(--ink)}.stg div.all b{color:var(--red)}
+table.cur{border-collapse:collapse;width:100%;background:#fff;border:2px solid var(--ink)}
+table.cur th,table.cur td{border:1px solid var(--grid);padding:6px 12px;text-align:start;font-size:clamp(16px,1.75vw,24px);line-height:1.3}
+table.cur th{background:var(--ink);color:#fff;font-weight:500}
+table.cur tr.me td{background:#FFF6D6;font-weight:700}
+table.cur td.c{text-align:center;white-space:nowrap}
+.credit{font-size:14px;color:var(--mut)}
+.nav{position:fixed;bottom:14px;inset-inline-start:16px;display:flex;gap:8px;align-items:center;z-index:5}
+.nav button{width:46px;height:46px;cursor:pointer;font-size:22px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
+.nav span{min-width:60px;text-align:center;direction:ltr;font-family:"Amatic SC";font-size:30px}
+.prog{position:fixed;bottom:0;inset-inline:0;height:6px}.prog::after{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:var(--p,0);background:var(--ink);transition:width .4s}
+.sitebar{position:fixed;bottom:14px;inset-inline-end:16px;z-index:50;display:flex;gap:6px}
+.sitebar a{font:700 15px Rubik,Arial,sans-serif;color:#1F4D3A;background:#fff;border:2px solid #1F4D3A;padding:6px 12px;text-decoration:none}
+@media (max-width:760px){.s{justify-content:flex-start;margin-inline-start:6px}.cols{grid-template-columns:1fr}.opts{grid-template-columns:1fr}.stg{grid-template-columns:1fr 1fr}}
+@media print{body{overflow:visible;background:#fff}.s{position:relative;display:flex!important;page-break-after:always;min-height:100vh}.nav,.prog,.rev,.sitebar{display:none}.ans,.why{visibility:visible}}
+</style></head><body>
+<nav class="sitebar" aria-label="ניווט"><a href="../index.html">🏠 דף הבית</a><a href="index.html#handasa">→ לשיעור</a></nav><div class="deck">
+<section class="s"><span class="date">סיכום · עמוד 1</span><h1>סיכום: אינסולין מחיידק, צעד אחר צעד</h1><p class="note">כל מה שלמדנו, על דוגמה אחת</p><p class="credit">יחידה 2 · בקרה על ביטוי גנים והנדסה גנטית · מצגת 7 מתוך 8</p></section>
+<section class="s"><span class="date">סיכום · עמוד 2</span><h2>נושאי תוכנית הלימודים ביחידה</h2><table class="cur"><tr><th>נושא</th><th>בתוכנית הלימודים</th><th>מצגת</th></tr><tr class=""><td>עקרונות ההנדסה הגנטית: קוד גנטי אוניברסלי, יצור טרנסגני, DNA רקומביננטי</td><td class="c">✓</td><td class="c">1</td></tr><tr class=""><td>איתור ובידוד גן דרך RNA שליח: תעתוק במהופך ו-cDNA</td><td class="c">✓</td><td class="c">2</td></tr><tr class=""><td>אנזימי הגבלה: אתר הגבלה, פלינדרום, קצוות דביקים וקצוות חלקים</td><td class="c">✓</td><td class="c">3</td></tr><tr class=""><td>הפרדת מקטעי DNA באלקטרופורזה בג'ל</td><td class="c">✓</td><td class="c">4</td></tr><tr class=""><td>הגברת DNA בשיטת PCR: תחלים, DNA פולימראז עמיד בחום</td><td class="c">✓</td><td class="c">5</td></tr><tr class=""><td>נשאים: פלסמיד, נגיף, ליגאז, אתר בקרה, גן בורר וגן מדווח</td><td class="c">✓</td><td class="c">6</td></tr><tr class=""><td>החדרה: טרנספורמציה, בקטריופאג', ליפוזום, אגרובקטריום, רובה חלקיקים</td><td class="c">✓</td><td class="c">6</td></tr><tr class="me"><td>דוגמה מלאה: ייצור אינסולין בחיידקים</td><td class="c">✓</td><td class="c">7</td></tr><tr class=""><td>עריכת גנים: קריספר-קאס 9</td><td class="c">העשרה</td><td class="c">8</td></tr></table><p class="credit">השורה המודגשת: הנושא של המצגת הזאת. קריספר הוא העשרה.</p></section>
+<section class="s"><span class="date">סיכום · עמוד 3</span><h2>איפה אנחנו בתהליך?</h2><div class="stg"><div class="all"><b>1</b>איתור הגן</div><div class="all"><b>2</b>בידוד הגן</div><div class="all"><b>3</b>קישור הגן לנשא</div><div class="all"><b>4</b>החדרה לאורגניזם המקבל</div></div><p>עוברים על כל ארבעת השלבים.</p></section>
+<section class="s"><span class="date">סיכום · עמוד 4</span><h2>① איתור: מאילו תאים?</h2><div class="cols"><div class="box"><ul><li>הגן לאינסולין נמצא בכל תאי הגוף, אבל מתבטא רק בתאי β בלבלב.</li><li>שם נמצא RNA שליח של אינסולין.</li></ul></div><figure class="pic"><img src="assets/hg/ins-cells.jpg" alt="תאי β בלבלב מייצרים אינסולין" loading="lazy"><figcaption>תאי β בלבלב מייצרים אינסולין</figcaption></figure></div></section>
+<section class="s"><span class="date">סיכום · עמוד 5</span><h2>② בידוד: RNA שליח ← cDNA</h2><div class="cols"><div class="box"><ul><li>רברס טרנסקריפטאז בונה ממנו cDNA, בלי אינטרונים, כי לחיידק אין שחבור.</li><li>אפשר להגביר את ה-cDNA ב-PCR.</li></ul></div><figure class="pic"><img src="assets/hg/ins-mrna.jpg" alt="מפיקים RNA שליח בשל מהציטופלסמה של תאי β" loading="lazy"><figcaption>מפיקים RNA שליח בשל מהציטופלסמה של תאי β</figcaption></figure></div></section>
+<section class="s"><span class="date">סיכום · עמוד 6</span><h2>③ קישור לנשא</h2><div class="cols"><div class="box"><ul><li>מצמידים לגן אתר בקרה של חיידק, כדי שיתועתק בחיידק.</li><li>בפלסמיד יש גן בורר לעמידות לאנטיביוטיקה.</li></ul></div><figure class="pic"><img src="assets/hg/ins-plasmid.jpg" alt="פלסמיד וגן נחתכים באותו אנזים הגבלה, וליגאז מחבר" loading="lazy"><figcaption>פלסמיד וגן נחתכים באותו אנזים הגבלה, וליגאז מחבר</figcaption></figure></div></section>
+<section class="s"><span class="date">סיכום · עמוד 7</span><h2>④ החדרה וברירה</h2><div class="cols"><div class="box"><ul><li>החיידקים קולטים את הפלסמיד בטרנספורמציה.</li><li>על מצע עם אנטיביוטיקה גדלים רק חיידקים שקלטו את הפלסמיד.</li><li>אי קולי מתחלק בערך כל 20 דקות, ומכל חיידק כזה מתקבלים מיליוני חיידקים זהים שמייצרים אינסולין של אדם.</li></ul></div><figure class="pic"><img src="assets/hg/cloning.jpg" alt="טרנספורמציה, ברירה על מצע עם אנטיביוטיקה, וגידול" loading="lazy"><figcaption>טרנספורמציה, ברירה על מצע עם אנטיביוטיקה, וגידול</figcaption></figure></div></section>
+<section class="s"><span class="date">סיכום · עמוד 8</span><h2>התוצר</h2><figure class="pic"><img src="assets/hg/insulin-mol.jpg" alt="מולקולת אינסולין של אדם, מחיידק" loading="lazy"><figcaption>מולקולת אינסולין של אדם, מחיידק</figcaption></figure></section>
+<section class="s"><span class="date">סיכום · עמוד 9</span><span class="qtag">❓ שאלה מבחינת בגרות</span><div class="box"><p><b>א.</b> איזו תכונה של הקוד הגנטי מאפשרת ייצור אינסולין בדרך זו?<br><b>ב.</b> מדוע מחדירים לחיידק cDNA ולא את כל הגן?<br><b>ג.</b> האם יש לקחת את ה-RNA השליח מהגרעין או מהציטופלסמה של תאי הלבלב? נמקו.<br><b>ד.</b> ציינו שני יתרונות של אינסולין מחיידקים מהונדסים על פני אינסולין מבעלי חיים.</p></div><button class="rev">הצגת התשובה</button><div class="box ans" style="border-color:var(--ok)"><p><b>א.</b> האוניברסליות של ה-DNA ושל הקוד הגנטי.<br><b>ב.</b> בחיידקים אין שחבור. אם הגן יכיל אינטרונים, הם יתורגמו ולא יתקבל החלבון הרצוי.<br><b>ג.</b> מהציטופלסמה: שם נמצא RNA שליח שכבר עבר שחבור.<br><b>ד.</b> אינסולין אנושי, ולכן אין תגובה חיסונית; ייצור מהיר וזול בכמויות גדולות; קל לקבל מוצר נקי; סיכון קטן להעברת מחלות.</p></div></section>
+<section class="s"><span class="date">סיכום · עמוד 10</span><span class="qtag">❓ דוגמה נוספת</span><div class="box"><p>חוקרים העבירו גן מתירס לפטוניה וקיבלו פרחים כתומים. ציינו שלושה אזורים שחייבים להיות בנשא, ומה המקור של כל אחד.</p></div><button class="rev">הצגת התשובה</button><div class="box ans" style="border-color:var(--ok)"><p>① <b>הגן לצבע כתום</b> (החלק המבני) ← מהתירס. ② <b>אתר בקרה</b> שמתאים להתבטאות בפרחי פטוניה ← מהפטוניה. ③ <b>גן בורר</b> (למשל עמידות לאנטיביוטיקה) ← ממקור חיידקי. (על בסיס אורה כהנא, עמ' 129, שאלה 12)</p></div></section>
+<section class="s"><span class="date">סיכום · עמוד 11</span><h2>הסיכונים בהנדסה גנטית</h2><div class="cols"><div class="box"><ul><li><b>נזק אקולוגי:</b> יצורים מהונדסים עלולים להתחרות ביצורי בר ולדחוק אותם.</li><li><b>הקטנת השונות הגנטית:</b> אחידות גנטית רבה מדי מסכנת אוכלוסייה כשהסביבה משתנה.</li><li><b>מעבר גנים לא רצוי:</b> למשל עמידות לקוטלי עשבים שעוברת לצמחי בר בהכלאות.</li><li><b>שימוש לרעה ובטיחות:</b> נשק ביולוגי, רעילות או אלרגניות במזון.</li><li><b>שאלות מוסריות:</b> באיזו זכות משנים תכונות של יצורים חיים?</li></ul></div><figure class="pic"><img src="assets/hg/dilemma.jpg" alt="dilemma" loading="lazy"></figure></div></section>
+<section class="s"><span class="date">סיכום · עמוד 12</span><span class="note">עכשיו תורכם ✍️</span><h2>תרגול מסכם: סידור כל השלבים, מיון כלים לשלבים ושאלת בגרות מלאה.</h2><p>בסוף התרגול: הורדת קובץ PDF, או הגשה במרכז המשימות.</p><a class="btn" href="hg7-sikum-lab.html">לתרגול ←</a></section>
+<section class="s"><span class="date">סיכום · עמוד 13</span><h2>מה רשמנו ביומן</h2><div class="cols" style="align-items:start"><div class="box"><ul><li>איתור: תאים שמבטאים את הגן.</li><li>בידוד: RNA שליח ← cDNA (לחיידק), או חיתוך באנזימי הגבלה + ג'ל או PCR.</li><li>קישור לנשא: אותו אנזים הגבלה, ליגאז, אתר בקרה, גן בורר או מדווח.</li><li>החדרה: טרנספורמציה ועוד, ברירה, ושכפול.</li></ul></div><div class="box soft"><h3>מושגים לחזרה</h3><p>כל המושגים של היחידה, על דוגמה אחת</p></div></div><p class="note">הבא בתור: קריספר: השערה לסיום</p><p class="credit">על בסיס: מצגות חגית ברגמן (הנדסה גנטית תשפ"ג ותשפ"ו, סיכום שלבים, PCR, אלקטרופורזה, קריספר); אורה כהנא, "בקרה על ביטוי הגנים והנדסה גנטית", המרכז הארצי למורי הביולוגיה, 2018. סרטונים: יוטיוב, לפי היוצרים המצוינים.</p></section>
+</div>
+<div class="prog" id="prog"></div>
+<div class="nav"><button id="prev" aria-label="עמוד קודם">→</button><span id="cnt"></span><button id="next" aria-label="עמוד הבא">←</button></div>
+<script src="nav.js"></script></body></html>
