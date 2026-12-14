@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>שקף שיתופי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../live.css">
+<link rel="stylesheet" href="draw.css">
+<style>
+body{padding-inline:10px}
+.wrap{max-width:1100px;margin:auto;padding-block:12px 40px;display:flex;flex-direction:column;gap:12px}
+form{display:flex;flex-direction:column;gap:12px}
+.err{color:var(--no);font-weight:700}
+.wait{text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;padding-block:30px}
+.wait .e{font-size:48px;line-height:1}
+.task{font-weight:700}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <b>🖍️ שקף שיתופי</b>
+  <section id="vJoin" class="card">
+    <form id="fJoin">
+      <h1 style="font-size:1.4em">הצטרפות</h1>
+      <label>קוד (מהלוח)<input id="gcode" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
+      <label>שם<input id="pname" type="text" maxlength="40" autocomplete="name" required></label>
+      <button class="btn red" type="submit">הצטרפות ←</button>
+      <p id="jErr" class="err" role="alert"></p>
+    </form>
+  </section>
+  <section id="vWait" class="card wait hide"><div class="e">⏳</div><b>נרשמת! מחכים שהשקף ייפתח</b></section>
+  <section id="vDraw" class="hide" style="display:flex;flex-direction:column;gap:10px">
+    <p id="task" class="task"></p>
+    <div class="tools" id="tools">
+      <button data-c="#13233A" class="on" aria-label="שחור"><span class="sw" style="background:#13233A"></span></button>
+      <button data-c="#D7263D" aria-label="אדום"><span class="sw" style="background:#D7263D"></span></button>
+      <button data-c="#2457C5" aria-label="כחול"><span class="sw" style="background:#2457C5"></span></button>
+      <button data-c="#1E7B4D" aria-label="ירוק"><span class="sw" style="background:#1E7B4D"></span></button>
+      <button data-w="1" id="bThin">דק</button>
+      <button data-w="2" id="bThick">עבה</button>
+      <button id="bText">✏️ טקסט</button>
+      <button id="bErase">🧽 מחק</button>
+      <button id="bUndo">↩️ ביטול</button>
+      <button id="bClear">🗑️ ניקוי</button>
+    </div>
+    <div class="stage" id="stage"><img id="bg" alt="השקף"><canvas id="cv"></canvas></div>
+    <p class="mut" style="font-size:.9em">📱 כדאי לסובב את הטלפון לרוחב. מציירים באצבע. בשביל טקסט: לוחצים "טקסט", נוגעים במקום על השקף, כותבים ולוחצים Enter.</p>
+    <div class="row"><span id="sent" class="mut"></span><button id="bSend" class="btn red" type="button">שליחה ללוח</button></div>
+  </section>
+  <section id="vClosed" class="card wait hide"><div class="e">✅</div><b>השקף נסגר. מחכים לשקף הבא</b></section>
+</div>
+<script src="slides.js"></script>
+<script type="module">
+import { connect } from "../fb.js";
+import { $, store } from "../common.js";
+const qs = new URLSearchParams(location.search);
+const W = 1000; // רוחב השכבה שנשלחת
+let api, G, me, st = null, cur = null, ops = [], color = "#13233A", width = 1, mode = "pen";
+const show = (id) => ["vJoin", "vWait", "vDraw", "vClosed"].forEach((v) => $("#" + v).classList.toggle("hide", v !== id));
+if (qs.get("g")) $("#gcode").value = qs.get("g");
+const saved = store.get("draw-name"); if (saved) $("#pname").value = saved;
+
+$("#fJoin").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("#jErr").textContent = "";
+  try {
+    api = await connect(); G = $("#gcode").value.trim();
+    if (!(await api.get(`games/${G}/host`))) { $("#jErr").textContent = "לא נמצא לוח עם הקוד הזה."; return; }
+    me = $("#pname").value.trim(); store.set("draw-name", me);
+    await api.set(`games/${G}/players/${api.uid}`, { n: me, t: api.stamp() });
+    show("vWait");
+    api.on(`games/${G}/state`, (v) => { st = v; render(); });
+  } catch (err) { console.error(err); $("#jErr").textContent = "אין חיבור. בודקים את האינטרנט ומנסים שוב."; }
+});
+
+const cv = $("#cv"), ctx = cv.getContext("2d"), bg = $("#bg");
+function render() {
+  if (!st || !st.slide) return show("vWait");
+  const s = (window.SLIDES || []).find((x) => x.id === st.slide);
+  if (!s) return show("vWait");
+  if (!st.open) return show("vClosed");
+  show("vDraw");
+  if (cur !== s.id) {
+    cur = s.id; ops = store.get(`draw-ops-${G}-${s.id}`) || [];
+    $("#task").textContent = s.task || s.title; $("#sent").textContent = "";
+    bg.onload = () => { cv.width = W; cv.height = Math.round(W * bg.naturalHeight / bg.naturalWidth); redraw(); };
+    bg.src = s.img;
+  }
+}
+function redraw() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  for (const o of ops) drawOp(o);
+}
+function drawOp(o) {
+  if (o.k === "t") {
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = o.c; ctx.font = `800 ${o.s}px Assistant, Arial, sans-serif`; ctx.direction = "rtl"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.lineWidth = o.s / 5; ctx.strokeStyle = "#fff"; ctx.lineJoin = "round"; ctx.strokeText(o.x_t, o.x, o.y); ctx.fillText(o.x_t, o.x, o.y);
+    return;
+  }
+  ctx.globalCompositeOperation = o.k === "e" ? "destination-out" : "source-over";
+  ctx.strokeStyle = o.c; ctx.lineWidth = o.w; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.beginPath(); o.p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  if (o.p.length === 1) ctx.lineTo(o.p[0][0] + 0.1, o.p[0][1]);
+  ctx.stroke(); ctx.globalCompositeOperation = "source-over";
+}
+const pos = (e) => { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) * cv.width / r.width), Math.round((e.clientY - r.top) * cv.height / r.height)]; };
+let live = null;
+cv.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  if (mode === "text") return placeText(e);
+  cv.setPointerCapture(e.pointerId);
+  live = mode === "erase" ? { k: "e", c: "#000", w: 34, p: [pos(e)] } : { k: "p", c: color, w: width === 1 ? 5 : 11, p: [pos(e)] };
+  drawOp(live);
+});
+cv.addEventListener("pointermove", (e) => { if (!live) return; live.p.push(pos(e)); redraw(); drawOp(live); });
+const end = () => { if (!live) return; ops.push(live); live = null; keep(); };
+cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+const keep = () => store.set(`draw-ops-${G}-${cur}`, ops);
+
+function placeText(e) {
+  const r = $("#stage").getBoundingClientRect(), [x, y] = pos(e);
+  const inp = document.createElement("input"); inp.className = "txtin"; inp.type = "text"; inp.maxLength = 60;
+  inp.style.top = Math.max(0, e.clientY - r.top - 18) + "px";
+  inp.style.right = Math.max(0, r.right - e.clientX) + "px";
+  $("#stage").append(inp); inp.focus();
+  let done = false;
+  const fin = () => { if (done) return; done = true; const t = inp.value.trim(); inp.remove(); if (t) { ops.push({ k: "t", c: color, s: width === 1 ? 30 : 40, x, y, x_t: t }); keep(); redraw(); } };
+  inp.addEventListener("keydown", (k) => { if (k.key === "Enter") fin(); if (k.key === "Escape") { inp.value = ""; fin(); } });
+  inp.addEventListener("blur", fin);
+}
+
+function setMode(m) { mode = m; $("#bText").classList.toggle("on", m === "text"); $("#bErase").classList.toggle("on", m === "erase"); }
+document.querySelectorAll("[data-c]").forEach((b) => (b.onclick = () => { color = b.dataset.c; document.querySelectorAll("[data-c]").forEach((x) => x.classList.toggle("on", x === b)); if (mode === "erase") setMode("pen"); }));
+$("#bThin").onclick = () => { width = 1; $("#bThin").classList.add("on"); $("#bThick").classList.remove("on"); };
+$("#bThick").onclick = () => { width = 2; $("#bThick").classList.add("on"); $("#bThin").classList.remove("on"); };
+$("#bThin").classList.add("on");
+$("#bText").onclick = () => setMode(mode === "text" ? "pen" : "text");
+$("#bErase").onclick = () => setMode(mode === "erase" ? "pen" : "erase");
+$("#bUndo").onclick = () => { ops.pop(); keep(); redraw(); };
+$("#bClear").onclick = () => { ops = []; keep(); redraw(); };
+$("#bSend").onclick = async () => {
+  $("#bSend").disabled = true; $("#sent").textContent = "שולחים…";
+  try {
+    const png = cv.toDataURL("image/png");
+    await api.set(`games/${G}/draw/${cur}/${api.uid}`, { n: me, png, t: api.stamp() });
+    $("#sent").textContent = "✔ נשלח ללוח. אפשר לתקן ולשלוח שוב.";
+  } catch (e) { console.error(e); $("#sent").textContent = "השליחה לא הצליחה. מנסים שוב."; }
+  $("#bSend").disabled = false;
+};
+</script>
+</body>
+</html>

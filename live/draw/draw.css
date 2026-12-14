@@ -1,0 +1,16 @@
+.stage{position:relative;width:100%;background:#fff;border-radius:12px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage img,.stage canvas{display:block;width:100%;height:auto}
+.stage canvas{position:absolute;inset:0;height:100%}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.tools button{min-width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:1em;padding:0 10px}
+.tools button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+.sw{width:30px;height:30px;border-radius:50%;display:inline-block;vertical-align:middle}
+.txtin{position:absolute;z-index:3;font:700 18px Assistant,Arial,sans-serif;border:2px dashed var(--poor);background:#fffbe8;padding:4px 6px;border-radius:8px;min-width:120px;direction:rtl}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.tile{position:relative;background:#fff;border:2px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;padding:0}
+.tile img{display:block;width:100%;height:auto}
+.tile img.ov{position:absolute;inset:0;height:100%}
+.tile .nm{position:absolute;bottom:0;inset-inline:0;background:rgba(19,35,58,.75);color:#fff;font-weight:700;font-size:.85em;padding:2px 8px}
+.big{position:fixed;inset:0;background:rgba(19,35,58,.92);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+.big .stage{width:min(96vw,calc(82vh*16/9))}
+.big .bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
