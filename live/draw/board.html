@@ -62,10 +62,10 @@ body{padding-inline:16px}
 <script type="module">
 import { connect } from "../fb.js";
 import { $, el, store } from "../common.js";
-const DEMO = new URLSearchParams(location.search).has("demo");
+const QS = new URLSearchParams(location.search), DEMO = QS.has("demo");
 const HK = "live-draw-host";
 const S = window.SLIDES || [];
-let api, G, st = { slide: S[0] && S[0].id, open: false }, players = {}, draws = {}, NAMES = false, view = "join", bigI = -1;
+let api, G, st = { slide: (S.find((x) => x.id === QS.get("s")) || S[0] || {}).id, open: false }, players = {}, draws = {}, NAMES = false, view = "join", bigI = -1;
 S.forEach((s) => $("#sel").append(el("option", { value: s.id }, s.title)));
 const slide = () => S.find((s) => s.id === st.slide) || S[0];
 const list = () => Object.entries(draws[st.slide] || {}).filter(([, v]) => v && v.png).sort((a, b) => a[1].t - b[1].t);
@@ -86,6 +86,7 @@ const list = () => Object.entries(draws[st.slide] || {}).filter(([, v]) => v && 
   const url = `${base}?g=${G}${DEMO ? "&demo=1" : ""}`;
   $("#gcode").textContent = G; $("#jurl").textContent = url.replace(/^https?:\/\//, "");
   if (window.QRCode) new QRCode($("#qr"), { text: url, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M });
+  if (QS.get("s")) { const cur0 = await api.get(`games/${G}/state`); if (!cur0 || cur0.slide !== st.slide) await api.set(`games/${G}/state`, st); }
   api.on(`games/${G}/state`, (v) => { if (v) st = v; render(); });
   api.on(`games/${G}/players`, (v) => { players = v || {}; render(); });
   api.on(`games/${G}/draw`, (v) => { draws = v || {}; render(); });
