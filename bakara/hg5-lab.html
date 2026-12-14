@@ -40,7 +40,7 @@
 <main class="w">
 <span class="note">הנדסה גנטית · תרגול אחרי מצגת 5</span>
 <h1>תרגול 5: סיכום כל התהליך</h1>
-<p class="lead">משימת מיון, שאלות בגרות עם משוב מיידי, שאלה פתוחה עם מחוון והתאמת מושגים. בכל משימה <b>ניסיון אחד</b>: אחרי הבדיקה היא ננעלת ומוצג הפתרון. בסוף אפשר להוריד קובץ PDF, או להגיש במרכז המשימות.</p>
+<p class="lead">משימת מיון, שאלות בגרות עם משוב מיידי, שאלה פתוחה עם מחוון והתאמת מושגים. בכל משימה <b>ניסיון אחד</b>: אחרי הבדיקה היא ננעלת ומוצג הפתרון. בסוף אפשר להוריד קובץ PDF.</p>
 <p class="src">מושגים: איתור, בידוד, קישור לנשא, החדרה, cDNA, אנזים הגבלה, ליגאז, אתר בקרה, גן בורר, PCR, ג'ל</p>
 <label class="tmode" id="tmode"><input type="checkbox"> מצב מורה</label>
 
@@ -62,15 +62,12 @@
 <section class="card"><h2>סיום: הורדת קובץ</h2><p>הקובץ כולל את השם, את המשימות, את התשובות ואת הניסיון הראשון בכל שאלה. העלו אותו למשימה ב-Classroom.</p>
 <button class="dl" id="dl">⬇ הורדת קובץ PDF</button><p class="hint" id="dlmsg"></p></section>
 
-<section class="card hubbox"><h2>📤 או: הגשה במרכז המשימות</h2><p>במרכז המשימות עונים על כמה שאלות קצרות ומקבלים קוד אישי. עם הקוד חוזרים אחרי הבדיקה, ורואים את הציון והמשוב.</p>
-<a class="btn" id="hub" href="#" target="_blank" rel="noopener">למרכז המשימות ←</a><p class="hint" id="hubmsg"></p></section>
 
 <p class="row"><a class="btn ghost" href="hg5.html">→ חזרה למצגת</a><a class="btn" href="index.html#handasa">לדף היחידה ←</a></p>
 <p class="credit">על בסיס המצגות של חגית ברגמן ושאלות הבגרות שבהן. המקור מסומן ליד כל שאלה.</p>
 </main>
 <div id="report" aria-hidden="true"></div>
 <script src="lab.js"></script>
-<script src="hub.js"></script>
 <script>
 (function(){const tm=$('tmode');let on=false;try{on=localStorage.getItem('genetika-teacher')==='1'}catch(e){}
  const set=v=>{document.body.classList.toggle('teacher',v);tm.querySelector('input').checked=v};set(on);
@@ -101,7 +98,6 @@ renderQuestions($('qs'), QS, 'q');
 renderBagrut($('bq'), [{"src": "שאלת בגרות (מתוך מצגת הסיכום), שאלה 33", "title": "גנים בתאי הצמח", "stem": "<p>הגנים המקודדים ליצירת הרעלן Bt הוחדרו לכלורופלסטים של תאי הצמח, ולכן הם התבטאו רק בתאי הצמח הירוקים. בתאי הצמח הירוקים יש גם גנים של הצמח עצמו שמתבטאים רק בתאים אלה.</p>", "parts": [{"n": "א", "task": "הביאו דוגמה אחת לגן של הצמח עצמו שמתבטא רק בתאי הצמח הירוקים, ודוגמה אחת לגן שמתבטא בכל תאי הצמח.", "pts": 4, "rubric": [["גן שמתבטא רק בתאים הירוקים: למשל גן לאנזים של פוטוסינתזה או לחלבון שקשור לכלורופיל", 50], ["גן שמתבטא בכל התאים: למשל גן לאנזים של נשימה תאית, ל-RNA פולימראז או לחלבון ריבוזומלי", 50]], "model": "רק בתאים הירוקים: גן לאנזים שמשתתף בפוטוסינתזה (למשל רוביסקו). בכל התאים: גן לאנזים של הנשימה התאית, או גן ל-RNA פולימראז."}]}], 'b');
 renderMatch($('match'), [["איתור", "בחירת התאים שמבטאים את הגן"], ["בידוד", "הפקת הגן, למשל כ-cDNA או בחיתוך"], ["קישור לנשא", "חיבור הגן לפלסמיד עם אתר בקרה"], ["החדרה", "הכנסת הנשא לתאים, למשל בטרנספורמציה"], ["ברירה", "גידול על מצע שבו רק תאים עם גן בורר שורדים"]], $('mchk'), $('mfb'));
 $('dl').onclick = () => labPdf("תרגול 5: סיכום כל התהליך", "hg5-lab");
-hubLink('hg5');
 </script>
 <script>async function downloadPdf(el,fname,filter){const scale=2;const canvas=await htmlToImage.toCanvas(el,{pixelRatio:scale,backgroundColor:'#ffffff',filter});
  const{jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'mm',format:'a4'});const pw=190,ph=277,px=canvas.width/pw,pageH=Math.floor(ph*px);let y=0,first=true;

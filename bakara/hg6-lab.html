@@ -40,7 +40,7 @@
 <main class="w">
 <span class="note">הנדסה גנטית · תרגול אחרי מצגת 6</span>
 <h1>תרגול 6: קריספר</h1>
-<p class="lead">משימת מיון, שאלות בגרות עם משוב מיידי, שאלה פתוחה עם מחוון והתאמת מושגים. בכל משימה <b>ניסיון אחד</b>: אחרי הבדיקה היא ננעלת ומוצג הפתרון. בסוף אפשר להוריד קובץ PDF, או להגיש במרכז המשימות.</p>
+<p class="lead">משימת מיון, שאלות בגרות עם משוב מיידי, שאלה פתוחה עם מחוון והתאמת מושגים. בכל משימה <b>ניסיון אחד</b>: אחרי הבדיקה היא ננעלת ומוצג הפתרון. בסוף אפשר להוריד קובץ PDF.</p>
 <p class="src">מושגים: קריספר, קאס9, RNA מדריך, חיתוך דו-גדילי, השתקת גן, רקומבינציה הומולוגית</p>
 <label class="tmode" id="tmode"><input type="checkbox"> מצב מורה</label>
 
@@ -62,15 +62,12 @@
 <section class="card"><h2>סיום: הורדת קובץ</h2><p>הקובץ כולל את השם, את המשימות, את התשובות ואת הניסיון הראשון בכל שאלה. העלו אותו למשימה ב-Classroom.</p>
 <button class="dl" id="dl">⬇ הורדת קובץ PDF</button><p class="hint" id="dlmsg"></p></section>
 
-<section class="card hubbox"><h2>📤 או: הגשה במרכז המשימות</h2><p>במרכז המשימות עונים על כמה שאלות קצרות ומקבלים קוד אישי. עם הקוד חוזרים אחרי הבדיקה, ורואים את הציון והמשוב.</p>
-<a class="btn" id="hub" href="#" target="_blank" rel="noopener">למרכז המשימות ←</a><p class="hint" id="hubmsg"></p></section>
 
 <p class="row"><a class="btn ghost" href="hg6.html">→ חזרה למצגת</a><a class="btn" href="index.html#handasa">לדף היחידה ←</a></p>
 <p class="credit">על בסיס המצגות של חגית ברגמן ושאלות הבגרות שבהן. המקור מסומן ליד כל שאלה.</p>
 </main>
 <div id="report" aria-hidden="true"></div>
 <script src="lab.js"></script>
-<script src="hub.js"></script>
 <script>
 (function(){const tm=$('tmode');let on=false;try{on=localStorage.getItem('genetika-teacher')==='1'}catch(e){}
  const set=v=>{document.body.classList.toggle('teacher',v);tm.querySelector('input').checked=v};set(on);
@@ -101,7 +98,6 @@ renderQuestions($('qs'), QS, 'q');
 renderBagrut($('bq'), [{"src": "בסגנון בגרות, על בסיס מצגת הקריספר", "title": "השתקת גן", "stem": "<p>חוקרים רוצים להשתיק גן מסוים בתאי צמח בעזרת קריספר-קאס9.</p>", "parts": [{"n": "א", "task": "הסבירו איך החיתוך של קאס9 והתיקון של התא גורמים להשתקת הגן.", "pts": 4, "rubric": [["קאס9 חותך את שני גדילי ה-DNA במקום שמשלים ל-RNA המדריך", 30], ["בתיקון (איחוי הקצוות) נוספים או חסרים נוקלאוטידים", 35], ["מסגרת הקריאה משתנה, ולא נוצר חלבון תקין", 35]], "model": "ה-RNA המדריך מכוון את קאס9 לרצף בגן, וקאס9 חותך את שני הגדילים. התא מאחה את הקצוות, אבל האיחוי לא מושלם: נוספים או חסרים כמה נוקלאוטידים. מסגרת הקריאה משתנה, ולכן לא נוצר חלבון תקין."}, {"n": "ב", "task": "ציינו שאלה אתית אחת שעולה משימוש בקריספר בבני אדם.", "pts": 2, "rubric": [["שאלה אתית מנומקת, למשל: האם מותר לערוך DNA של עוברים, ששינויים בו עוברים לדורות הבאים", 100]], "model": "למשל: האם מותר לערוך DNA של עוברים אנושיים, כשהשינוי עובר לדורות הבאים ועוד לא ידוע אם הוא בטוח (כמו בניסוי של הא ג'יאנקוי)."}]}], 'b');
 renderMatch($('match'), [["קאס9", "אנזים שחותך את שני גדילי ה-DNA"], ["RNA מדריך", "מכוון את קאס9 לרצף המשלים לו"], ["השתקת גן", "שינוי מסגרת הקריאה, כך שלא נוצר חלבון תקין"], ["רקומבינציה הומולוגית", "תיקון לפי עותק DNA תקין מהכרומוזום ההומולוגי"], ["אתר קריספר", "האזור בחיידק שבו נשמרים מקטעים מ-DNA של נגיפים"]], $('mchk'), $('mfb'));
 $('dl').onclick = () => labPdf("תרגול 6: קריספר", "hg6-lab");
-hubLink('hg6');
 </script>
 <script>async function downloadPdf(el,fname,filter){const scale=2;const canvas=await htmlToImage.toCanvas(el,{pixelRatio:scale,backgroundColor:'#ffffff',filter});
  const{jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'mm',format:'a4'});const pw=190,ph=277,px=canvas.width/pw,pageH=Math.floor(ph*px);let y=0,first=true;

@@ -40,7 +40,7 @@
 <main class="w">
 <span class="note">הנדסה גנטית · תרגול אחרי מצגת 3</span>
 <h1>תרגול 3: PCR ותחלים</h1>
-<p class="lead">משימת מיון, שאלות בגרות עם משוב מיידי, שאלה פתוחה עם מחוון והתאמת מושגים. בכל משימה <b>ניסיון אחד</b>: אחרי הבדיקה היא ננעלת ומוצג הפתרון. בסוף אפשר להוריד קובץ PDF, או להגיש במרכז המשימות.</p>
+<p class="lead">משימת מיון, שאלות בגרות עם משוב מיידי, שאלה פתוחה עם מחוון והתאמת מושגים. בכל משימה <b>ניסיון אחד</b>: אחרי הבדיקה היא ננעלת ומוצג הפתרון. בסוף אפשר להוריד קובץ PDF.</p>
 <p class="src">מושגים: PCR, תחלים (פריימרים), DNA פולימראז עמיד בחום, דנטורציה, היצמדות, הארכה, מחזור, RT-PCR</p>
 <label class="tmode" id="tmode"><input type="checkbox"> מצב מורה</label>
 
@@ -62,15 +62,12 @@
 <section class="card"><h2>סיום: הורדת קובץ</h2><p>הקובץ כולל את השם, את המשימות, את התשובות ואת הניסיון הראשון בכל שאלה. העלו אותו למשימה ב-Classroom.</p>
 <button class="dl" id="dl">⬇ הורדת קובץ PDF</button><p class="hint" id="dlmsg"></p></section>
 
-<section class="card hubbox"><h2>📤 או: הגשה במרכז המשימות</h2><p>במרכז המשימות עונים על כמה שאלות קצרות ומקבלים קוד אישי. עם הקוד חוזרים אחרי הבדיקה, ורואים את הציון והמשוב.</p>
-<a class="btn" id="hub" href="#" target="_blank" rel="noopener">למרכז המשימות ←</a><p class="hint" id="hubmsg"></p></section>
 
 <p class="row"><a class="btn ghost" href="hg3.html">→ חזרה למצגת</a><a class="btn" href="index.html#handasa">לדף היחידה ←</a></p>
 <p class="credit">על בסיס המצגות של חגית ברגמן ושאלות הבגרות שבהן. המקור מסומן ליד כל שאלה.</p>
 </main>
 <div id="report" aria-hidden="true"></div>
 <script src="lab.js"></script>
-<script src="hub.js"></script>
 <script>
 (function(){const tm=$('tmode');let on=false;try{on=localStorage.getItem('genetika-teacher')==='1'}catch(e){}
  const set=v=>{document.body.classList.toggle('teacher',v);tm.querySelector('input').checked=v};set(on);
@@ -101,7 +98,6 @@ renderQuestions($('qs'), QS, 'q');
 renderBagrut($('bq'), [{"src": "שאלת בגרות (מתוך מצגת הסיכום), שאלה 32", "title": "שכפול בתא ושכפול ב-PCR", "stem": "<p>כדי לקבוע אם דגימת DNA שנמצאה בזירת פשע היא של חשוד מסוים, מגדילים בשלב הראשון את כמות ה-DNA שבדגימה באמצעות PCR, שיטה שפותחה על בסיס מנגנון שכפול ה-DNA בתאים.</p>", "parts": [{"n": "א", "task": "קבעו לגבי כל מאפייין אם הוא קיים בשכפול בתאי אדם ואם הוא קיים בשכפול ב-PCR (כן או לא): (1) שימוש בנוקלאוטידים של DNA. (2) הפרדת גדילי ה-DNA. (3) זירוז באמצעות אנזימים העמידים לטמפרטורות גבוהות. (4) שימוש בנוקלאוטידים של RNA.", "pts": 4, "rubric": [["(1) כן בתאים, כן ב-PCR", 25], ["(2) כן בתאים, כן ב-PCR", 25], ["(3) לא בתאים, כן ב-PCR", 25], ["(4) לא בתאים, לא ב-PCR", 25]], "model": "(1) כן, כן. (2) כן, כן (בתא בעזרת אנזים, ב-PCR בחימום). (3) לא בתאי אדם, כן ב-PCR. (4) לא, לא."}, {"n": "ב", "task": "(מתוך מצגת ה-PCR) בבדיקת קורונה: למה צריך להפוך את ה-RNA של הנגיף ל-DNA, ואיך עושים זאת?", "pts": 3, "rubric": [["החומר התורשתי של הנגיף הוא RNA, ו-PCR מגביר רק DNA", 50], ["בעזרת אנזים תעתוק במהופך, שבונה DNA לפי ה-RNA", 50]], "model": "החומר התורשתי של נגיף הקורונה הוא RNA, ו-DNA פולימראז ב-PCR בונה רק לפי תבנית של DNA. לכן קודם בונים DNA לפי ה-RNA בעזרת אנזים תעתוק במהופך, ואז מגבירים אותו ב-PCR."}]}], 'b');
 renderMatch($('match'), [["PCR", "שיטה להגברת אזור מסוים ב-DNA"], ["תחל (פריימר)", "רצף קצר שמשלים לקצה הקטע הרצוי"], ["דנטורציה", "הפרדת שני גדילי ה-DNA בחימום"], ["DNA פולימראז עמיד בחום", "האנזים שבונה את הגדילים החדשים"], ["מחזור", "שלושת השלבים, שבסופם כמות הקטע מוכפלת"], ["קרי מוליס", "המדען שפיתח את השיטה (1983)"]], $('mchk'), $('mfb'));
 $('dl').onclick = () => labPdf("תרגול 3: PCR ותחלים", "hg3-lab");
-hubLink('hg3');
 </script>
 <script>async function downloadPdf(el,fname,filter){const scale=2;const canvas=await htmlToImage.toCanvas(el,{pixelRatio:scale,backgroundColor:'#ffffff',filter});
  const{jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'mm',format:'a4'});const pw=190,ph=277,px=canvas.width/pw,pageH=Math.floor(ph*px);let y=0,first=true;
