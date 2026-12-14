@@ -24,6 +24,14 @@ body{padding-inline:16px}
 </head>
 <body>
 <div class="wrap">
+  <section id="vLogin" class="card" style="max-width:460px;margin:40px auto;display:flex;flex-direction:column;gap:12px">
+    <b style="font-size:1.3em">🖍️ לוח המורה</b>
+    <p class="mut">הלוח נפתח רק עם קוד המורה.</p>
+    <input id="tcode" type="password" placeholder="קוד מורה" autocomplete="current-password">
+    <button class="btn red" id="bLogin" type="button">כניסה ←</button>
+    <p id="loginErr" style="color:var(--no);font-weight:700" role="alert"></p>
+  </section>
+  <div id="app" class="hide" style="display:flex;flex-direction:column;gap:14px">
   <div class="top"><b style="font-size:1.3em">🖍️ שקף שיתופי · לוח</b>
     <div class="ctl" id="ctl">
       <select id="sel" aria-label="בחירת שקף"></select>
@@ -51,6 +59,7 @@ body{padding-inline:16px}
     <div class="gal" id="gal"></div>
     <p id="empty" class="mut">עוד לא נשלחו תשובות.</p>
   </section>
+  </div>
 </div>
 <div class="big hide" id="big" role="dialog" aria-modal="true">
   <div class="stage" id="bigStage"></div>
@@ -58,10 +67,11 @@ body{padding-inline:16px}
   <div id="bigName" style="color:#fff;font-weight:800"></div>
 </div>
 <script src="slides.js"></script>
+<script src="key.enc.js"></script>
 <script src="../qrcode.min.js"></script>
 <script type="module">
 import { connect } from "../fb.js";
-import { $, el, store } from "../common.js";
+import { $, el, store, decryptKey } from "../common.js";
 const QS = new URLSearchParams(location.search), DEMO = QS.has("demo");
 const HK = "live-draw-host";
 const S = window.SLIDES || [];
@@ -70,6 +80,17 @@ S.forEach((s) => $("#sel").append(el("option", { value: s.id }, s.title)));
 const slide = () => S.find((s) => s.id === st.slide) || S[0];
 const list = () => Object.entries(draws[st.slide] || {}).filter(([, v]) => v && v.png).sort((a, b) => a[1].t - b[1].t);
 
+async function login() {
+  $("#loginErr").textContent = "";
+  try { await decryptKey($("#tcode").value.trim()); } catch { $("#loginErr").textContent = "קוד המורה שגוי."; return; }
+  store.set("draw-teacher", 1); start();
+}
+$("#bLogin").onclick = login;
+$("#tcode").addEventListener("keydown", (e) => e.key === "Enter" && login());
+if (store.get("draw-teacher")) start();
+
+function start() {
+$("#vLogin").classList.add("hide"); $("#app").classList.remove("hide");
 (async () => {
   api = await connect();
   const prev = store.get(HK);
@@ -91,6 +112,7 @@ const list = () => Object.entries(draws[st.slide] || {}).filter(([, v]) => v && 
   api.on(`games/${G}/players`, (v) => { players = v || {}; render(); });
   api.on(`games/${G}/draw`, (v) => { draws = v || {}; render(); });
 })().catch((e) => { console.error(e); document.body.prepend(el("p", { class: "card" }, "אין חיבור לשרת. בודקים את האינטרנט ומרעננים.")); });
+}
 
 const setSt = (p) => api.set(`games/${G}/state`, { ...st, ...p });
 $("#sel").onchange = () => setSt({ slide: $("#sel").value, open: false });
