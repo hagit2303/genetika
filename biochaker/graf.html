@@ -1,0 +1,13 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>גרף עם סטיות תקן</title>
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;500;700&family=Amatic+SC:wght@700&display=swap" rel="stylesheet"><link rel="stylesheet" href="biochaker.css"></head><body><div class="w">
+<span class="note">ביוחקר</span><h1>גרף עם סטיות תקן</h1>
+<div class="c"><div class="step"><b>1</b><h2>מדביקים מהגיליון</h2></div>
+<div class="write">מסמנים בגיליון את העמודות לפי הסדר: ריכוז, ממוצע, סטיית תקן (כולל שורת הכותרות), מעתיקים ומדביקים כאן. אם מדדתם בכמה זמנים: ריכוז, ואחריו ממוצע וסטיית תקן לכל זמן.</div>
+<textarea id="in" dir="ltr" style="min-height:140px;font-family:monospace" placeholder="ריכוז (%)	ממוצע	סטיית תקן"></textarea></div>
+<div class="c"><div class="step"><b>2</b><h2>כותרת וצירים</h2></div>
+<label>כותרת הגרף<input id="t" placeholder="השפעת ... על ..."></label>
+<div class="two" style="grid-template-columns:1fr 1fr"><label>ציר X (שם ויחידות)<input id="x" placeholder="ריכוז ... (%)"></label><label>ציר Y (שם ויחידות)<input id="y" placeholder="ממוצע ... (יחידות)"></label></div></div>
+<div class="c"><div class="step"><b>3</b><h2>הגרף</h2></div><div id="chart"><p style="color:var(--mut)">הגרף יופיע כאן אחרי ההדבקה.</p></div>
+<button class="btn p" id="png">🖼️ הורדת הגרף כתמונה</button>
+<div class="tip">בגיליון: הוספה ← תמונה ← תמונה מעל התאים.</div></div>
+</div><script src="graf.js"></script></body></html>
