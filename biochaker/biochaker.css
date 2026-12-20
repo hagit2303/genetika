@@ -43,3 +43,6 @@ i[dir=ltr]{unicode-bidi:isolate}
 .prod{display:none}
 @media print{#savec{display:none!important}#prodc>*:not(.prod){display:none!important}#prodc .prod{display:flex!important}.prod table{font-size:10px}.tw{overflow:visible}}
 a.btn.big{text-decoration:none;background:#FFF8DB;border-color:var(--ink)}
+
+.del{border:0;background:none;color:var(--mut);cursor:pointer;font-size:14px;padding:2px 6px;margin-inline-end:4px;border-radius:6px}.del:hover{background:#FBE9E7;color:var(--red)}.del.arm{background:#FBE9E7;color:var(--red);font-weight:700}
+@media print{.del{display:none}}
