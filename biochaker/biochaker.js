@@ -20,15 +20,15 @@ app.innerHTML=`<span class="note">ביוחקר · פרק התוצאות</span>
 <div class="fb" id="forg"></div>
 <div class="two"><label>דרך המדידה (מה מדדתם בפועל)${inp('ms','למשל: קוטר הילת העיכוב')}</label><label>יחידות המדידה${inp('dvu','מ״מ או ס״מ')}</label></div></div>
 <div class="c"><div class="step"><b>2</b><h2>הטבלה</h2></div>
-<div class="write">כמה חזרות יש לכל טיפול? (למשל: 3 צלחות × 4 דיסקיות = 12 חזרות.) כותרת הטבלה: "השפעת ... על ...".</div>
+<div class="write">כמה חזרות יש לכל טיפול? (למשל: 3 צלחות × 4 דיסקיות = 12 חזרות.) <b>בכותרת</b>: "השפעת [המשתנה הבלתי תלוי] על [המשתנה התלוי]". <b>בתוך הטבלה</b>, מעל החזרות: דרך המדידה ויחידות (נכנס לבד משלב 1).</div>
 <div class="three"><label>מספר חזרות לכל טיפול${inp('reps')}</label><label>כמה פעמים מדדתם? (זמני מדידה)${inp('times','1')}</label><label>&nbsp;<button class="btn p" id="mk">בניית הטבלה</button></label></div>
-<label>כותרת הטבלה${inp('tt','טבלה 1: השפעת ... על ...')}</label>
+<label>כותרת הטבלה${inp('tt','טבלה 1: השפעת ... על ...')}</label><div class="fb" id="ftt"></div>
 <div id="tw" style="display:none;flex-direction:column;gap:10px"><div class="tabs" id="tabs"></div><div class="tw" id="raw"></div>
 <div class="row"><button class="btn" id="add">+ הוספת טיפול</button><span style="font-size:14px;color:var(--mut)">העמודות האפורות מחושבות לבד.</span></div>
 <div class="tip">📐 <b>ממוצע</b>: ערך אחד שמייצג את כל החזרות. <b>סטיית תקן</b>: כמה החזרות מפוזרות סביב הממוצע (קטנה = החזרות דומות זו לזו). <b>אחוז סטיית תקן</b>: סטיית התקן ביחס לממוצע, כדי להשוות פיזור בין טיפולים. כשהממוצע 0 אי אפשר לחשב, ולכן מופיע "—".</div></div></div>
 <div class="c"><div class="step"><b>3</b><h2>הגרף</h2></div>
-<div class="write">כותרת עם שני המשתנים. ציר X: המשתנה הבלתי תלוי ויחידות. ציר Y: הממוצע של המשתנה התלוי ויחידות. קווי סטיית התקן נוספים לבד.</div>
-<label>כותרת הגרף${inp('gt','השפעת ... על ...')}</label>
+<div class="write">כותרת: "השפעת [המשתנה הבלתי תלוי] על [המשתנה התלוי]", כמו בטבלה. ציר X: המשתנה הבלתי תלוי ויחידות. ציר Y: הממוצע של המשתנה התלוי ויחידות. קווי סטיית התקן נוספים לבד.</div>
+<label>כותרת הגרף${inp('gt','השפעת ... על ...')}</label><div class="fb" id="fgt"></div>
 <div class="two" style="grid-template-columns:1fr 1fr"><label>ציר X${inp('gx','ריכוז ... (%)')}</label><label>ציר Y${inp('gy','ממוצע ... (יחידות)')}</label></div>
 <div id="chart"></div></div>
 <div class="c"><div class="step"><b>4</b><h2>תיאור הגרף</h2></div>
@@ -39,7 +39,13 @@ app.innerHTML=`<span class="note">ביוחקר · פרק התוצאות</span>
 <div class="fb" id="fb"></div>
 <div class="tip">בגיליון, בלשונית "📝 הניסוי שלנו": לוחצים על התא A10 ומדביקים את הטבלה (Ctrl+V). את הגרף: הוספה ← תמונה ← תמונה מעל התאים. את הטקסטים מעתיקים לתאים שלהם.</div>
 <div class="prod" id="prod" style="display:none"></div></div>`;
-['rq','iv','ivu','dv','org','ms','dvu','reps','times','tt','gt','gx','gy','desc'].forEach(id=>{const e=$(id);if(S[id]!=null)e.value=S[id];e.oninput=()=>{S[id]=e.value;save();if(['iv','ivu','dvu','tt','org','ms'].includes(id))head();if(id==='org')orgCheck();draw()}});
+['rq','iv','ivu','dv','org','ms','dvu','reps','times','tt','gt','gx','gy','desc'].forEach(id=>{const e=$(id);if(S[id]!=null)e.value=S[id];e.oninput=()=>{S[id]=e.value;save();if(['iv','ivu','dvu','tt','org','ms'].includes(id))head();if(id==='org')orgCheck();titleCheck();draw()}});
+function titleCheck(){[['tt','ftt'],['gt','fgt']].forEach(([k,f])=>{const t=(S[k]||'').trim(),e=$(f);if(!t){e.className='fb';e.textContent='';return}const m=[];
+ if(!t.includes('השפעת'))m.push('מתחילים ב"השפעת".');
+ if(S.dv&&!t.includes(S.dv.trim()))m.push(`בכותרת צריך להופיע המשתנה התלוי: "${S.dv.trim()}".`);
+ if(S.ms&&t.includes(S.ms.trim())&&!(S.dv&&t.includes(S.dv.trim())))m.push('דרך המדידה שייכת לתוך הטבלה, לא לכותרת.');
+ if(S.iv&&!t.includes(S.iv.trim()))m.push(`בכותרת צריך להופיע המשתנה הבלתי תלוי: "${S.iv.trim()}".`);
+ e.className='fb '+(m.length?'no':'ok');e.textContent=m.length?'✗ '+m.join(' '):'✓ כותרת תקינה'})}
 function orgCheck(){const o=(S.org||'').trim(),e=$('forg');if(!o){e.className='fb';e.textContent='';return}const ok=/^[A-Z][a-z]+( (sp\.|[a-z]+))?$/.test(o);e.className='fb '+(ok?'ok':'no');e.textContent=ok?'✓ כתיבה נכונה':'✗ שם הסוג באות ראשונה גדולה, ושם המין באותיות קטנות. למשל: Escherichia coli'}
 const it=t=>{const o=(S.org||'').trim();let h=esc(t);if(o)h=h.split(esc(o)).join('<i dir="ltr">'+esc(o)+'</i>');return h};
 const itS=t=>{const o=(S.org||'').trim();let h=esc(t);if(o)h=h.split(esc(o)).join('<tspan font-style="italic">'+esc(o)+'</tspan>');return h};
@@ -92,5 +98,5 @@ $('png').onclick=()=>{const v=svg();if(!v)return msg(0,'קודם ממלאים א
 $('pdf').onclick=()=>{const tb=[];for(let t=0;t<NT();t++){if(stats(t).some(s=>s.v.length)){T=t;build();tb.push($('raw').innerHTML.replace(/<input[^>]*value="([^"]*)"[^>]*>/g,'$1'))}}
  $('prod').style.display='flex';$('prod').innerHTML=`<h3>פרק התוצאות · ${esc(G.students)}</h3><p><b>שאלת החקר:</b> ${esc(S.rq||'')}</p><p><b>המשתנה הבלתי תלוי:</b> ${esc(S.iv||'')} (${esc(S.ivu||'')}). <b>המשתנה התלוי:</b> ${esc(S.dv||'')} ${S.org?'<i dir="ltr">'+esc(S.org)+'</i>':''}. <b>דרך המדידה:</b> ${esc(S.ms||'')} (${esc(S.dvu||'')}).</p>${tb.map(x=>'<div class="tw">'+x+'</div>').join('')}<div style="max-width:640px">${svg()}</div><p><b>תיאור הגרף:</b> ${esc(S.desc||'').replace(/\n/g,'<br>')}</p>`;
  print();$('prod').style.display='none'};
-if(!S.reps&&G.reps){} build();draw();orgCheck();
+if(!S.reps&&G.reps){} build();draw();orgCheck();titleCheck();
 })();
