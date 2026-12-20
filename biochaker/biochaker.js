@@ -18,8 +18,9 @@ app.innerHTML=`<span class="note">ביוחקר · פרק התוצאות</span>
 <li><b>טבלה</b>: כותרת "השפעת [המשתנה הבלתי תלוי] על [המשתנה התלוי]" · בעמודה הראשונה המשתנה הבלתי תלוי ויחידות · מעל החזרות דרך המדידה ויחידות · כל החזרות · ממוצע · סטיית תקן · אחוז סטיית תקן.</li>
 <li><b>גרף</b>: כותרת כמו בטבלה · ציר X: המשתנה הבלתי תלוי ויחידות · ציר Y: ממוצע דרך המדידה ויחידות · נקודות עם קו (המשתנה רציף) · קו סטיית תקן על כל נקודה.</li>
 <li><b>תיאור הגרף</b>: מה מוצג, המגמה בכל תחום עם ערכים ויחידות, היכן סטיות התקן גדולות והיכן קטנות. בלי הסברים: הם שייכים לדיון.</li>
+<li><b>תמונה של התוצאות</b>: צילום של הניסוי (למשל הצלחות), ומתחתיו תיאור של מה רואים בתמונה.</li>
 </ol>
-<div class="tip">📤 <b>בסוף</b>: מורידים את הטבלה ואת הגרף, מעלים אותם לפרק התוצאות שבגיליון של הקבוצה ב-Classroom, ומשלימים שם את כל השאר, כולל תיאור הגרף.</div>
+<div class="tip">📤 <b>בסוף</b>: מעלים הכול לפרק התוצאות בעבודה הכתובה (השלד ב-Classroom): הטבלה, הגרף, תיאור הגרף, ותמונה של התוצאות עם תיאור מתחתיה.</div>
 <p style="font-size:16px"><b>אפשר לבחור:</b> לבנות כאן באפליקציה (שלבים 1 עד 4), או לבנות לבד באקסל או בגוגל שיט.</p>
 <details class="tip" style="background:#EEF4F0;border-color:var(--ink)"><summary style="cursor:pointer;font-weight:700">📊 בונים לבד באקסל או בגוגל שיט: הנחיות</summary>
 <ol class="ex" style="padding-inline-start:22px;line-height:1.8;margin-top:8px">
@@ -57,7 +58,7 @@ app.innerHTML=`<span class="note">ביוחקר · פרק התוצאות</span>
 <div class="c" id="prodc"><div class="step"><b>✓</b><h2>מורידים ומעלים לפרק התוצאות</h2></div>
 <div class="row"><button class="btn p" id="copy">📋 העתקת הטבלה</button><button class="btn" id="png">🖼️ הורדת הגרף כתמונה</button><button class="btn" id="pdf">⬇️ PDF</button></div>
 <div class="fb" id="fb"></div>
-<div class="tip">בגיליון של הקבוצה, בלשונית "📝 הניסוי שלנו": לוחצים על התא A10 ומדביקים את הטבלה (Ctrl+V). את הגרף: הוספה ← תמונה ← תמונה מעל התאים. אחר כך משלימים שם את שאלת החקר, המשתנים ותיאור הגרף.</div>
+<div class="tip">בעבודה הכתובה (השלד ב-Classroom), בפרק התוצאות: מדביקים את הטבלה (Ctrl+V), מוסיפים את תמונת הגרף ואת תיאור הגרף, ואחריהם תמונה של התוצאות ותיאור שלה מתחתיה.</div>
 <div class="prod" id="prod" style="display:none"></div></div>`;
 ['rq','iv','ivu','dv','org','ms','dvu','ntr','reps','times','tt','gt','gx','gy','desc'].forEach(id=>{const e=$(id);if(S[id]!=null)e.value=S[id];e.oninput=()=>{S[id]=e.value;save();if(['iv','ivu','dvu','tt','org','ms'].includes(id))head();if(id==='org')orgCheck();titleCheck();draw()}});
 function titleCheck(){[['tt','ftt'],['gt','fgt']].forEach(([k,f])=>{const t=(S[k]||'').trim(),e=$(f);if(!t){e.className='fb';e.textContent='';return}const m=[];
@@ -111,7 +112,7 @@ function tsv(){const out=[];for(let t=0;t<NT();t++){const st=stats(t);if(!st.som
  const h=[`${S.iv||''}${S.ivu?` (${S.ivu})`:''}`];for(let i=1;i<=R();i++)h.push('חזרה '+i);h.push('ממוצע'+du,'סטיית תקן'+du,'אחוז סטיית תקן (%)');out.push(h.join('\t'));
  st.forEach(s=>{const r=[s.l];for(let i=0;i<R();i++)r.push(cell(s.l,t,i)??'');r.push(f2(s.m),f2(s.s),cv(s.m,s.s));out.push(r.join('\t'))});out.push('')}return out.join('\n')}
 const msg=(ok,t)=>{$('fb').className='fb '+(ok?'ok':'no');$('fb').textContent=(ok?'✓ ':'✗ ')+t};
-$('copy').onclick=async()=>{const t=tsv();if(!t)return msg(0,'הטבלה עדיין ריקה.');try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}msg(1,'הטבלה הועתקה. עכשיו מדביקים בגיליון, בתא A10.')};
+$('copy').onclick=async()=>{const t=tsv();if(!t)return msg(0,'הטבלה עדיין ריקה.');try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}msg(1,'הטבלה הועתקה. עכשיו מדביקים בפרק התוצאות בעבודה הכתובה.')};
 $('png').onclick=()=>{const v=svg();if(!v)return msg(0,'קודם ממלאים את הטבלה.');const img=new Image(),c=document.createElement('canvas');c.width=1520;c.height=860;
  img.onload=()=>{const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);const a=document.createElement('a');a.download='גרף.png';a.href=c.toDataURL('image/png');a.click()};
  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(v.replace('width="100%"','width="760" height="430"'))};
