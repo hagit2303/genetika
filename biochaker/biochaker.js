@@ -9,8 +9,17 @@ const num=v=>v===''||v==null||isNaN(+v)?null:+v,mean=a=>a.reduce((s,x)=>s+x,0)/a
 const sd=a=>{if(a.length<2)return null;const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
 const f2=x=>x==null?'':(+x).toFixed(2),cv=(m,s)=>m==null||s==null?'':m===0?'—':(s/m*100).toFixed(2);
 const inp=(id,ph)=>`<input id="${id}" placeholder="${esc(ph||'')}">`;
+const KINDS={
+bact:{dv:'למשל: מידת עיכוב תרבית החיידק',org:'Escherichia coli',ms:'למשל: קוטר הילת העיכוב',u:'מ״מ או ס״מ',reps:'למשל: 3 צלחות × 4 דיסקיות = 12 חזרות',
+tip:'🧫 <b>בניסוי שלכם (חיידקים)</b>: המשתנה התלוי הוא מידת עיכוב תרבית החיידק, עם שם החיידק בלטינית. דרך המדידה: קוטר הילת העיכוב (מ״מ או ס״מ). כל דיסקית היא חזרה.'},
+yeast:{dv:'מה הושפע בשמרים?',org:'Saccharomyces cerevisiae',ms:'למשל: נפח ה-NaOH בטיטרציה',u:'מ״ל',reps:'למשל: 3 טיטרציות לכל ריכוז = 3 חזרות',
+tip:'🍞 <b>בניסוי שלכם (שמרים)</b>: דרך המדידה היא נפח ה-NaOH בטיטרציה (מ״ל). כל טיטרציה היא חזרה. השם המדעי <i dir="ltr">Saccharomyces cerevisiae</i> לא חובה.'},
+garlic:{dv:'מה הושפע בשום?',org:'Allium sativum',ms:'למשל: אורך השורשים',u:'ס״מ או מ״מ',reps:'כל שורש שנמדד הוא חזרה',
+tip:'🧄 <b>בניסוי שלכם (שום)</b>: דרך המדידה היא אורך השורשים, כל 24 שעות. כל שורש שנמדד הוא חזרה. מדדתם כמה פעמים? כותבים את מספר זמני המדידה בשלב 2, ובגרף יופיע קו לכל יום מדידה. השם המדעי <i dir="ltr">Allium sativum</i> לא חובה.'}};
+const KD=KINDS[G.kind]||KINDS.bact;
 app.innerHTML=`<span class="note">ביוחקר · פרק התוצאות</span>
 <h1>${esc(G.students||'פרק התוצאות')}${G.name?' · '+esc(G.name):''}</h1>
+<div class="tip" style="background:#1F3A2E;color:#FBF8F1;border-color:#C4621F;font-size:20px;line-height:1.6">📝 <b>איפה ממלאים?</b> בקובץ <b>"שלד ביוחקר"</b> של הקבוצה ב-Classroom, בפרק התוצאות. שם יש מקום לכתיבה, ורק שם העבודה נבדקת. האפליקציה רק עוזרת לבנות את הטבלה והגרף.</div>
 <div class="c"><h2>📋 מה צריך להיות בפרק התוצאות</h2>
 <ol class="ex" style="padding-inline-start:22px;line-height:1.8;font-size:15px">
 <li><b>שאלת החקר</b>: "מהי השפעת ... על ...?"</li>
@@ -20,7 +29,7 @@ app.innerHTML=`<span class="note">ביוחקר · פרק התוצאות</span>
 <li><b>תיאור הגרף</b>: מה מוצג, המגמה בכל תחום עם ערכים ויחידות, היכן סטיות התקן גדולות והיכן קטנות. בלי הסברים: הם שייכים לדיון.</li>
 <li><b>תמונה של התוצאות</b>: צילום של הניסוי (למשל הצלחות), ומתחתיו תיאור של מה רואים בתמונה.</li>
 </ol>
-<div class="tip">📤 <b>בסוף</b>: מעלים הכול לפרק התוצאות בעבודה הכתובה (השלד ב-Classroom): הטבלה, הגרף, תיאור הגרף, ותמונה של התוצאות עם תיאור מתחתיה.</div>
+<div class="tip">📤 <b>בסוף</b>: מעלים הכול לפרק התוצאות בקובץ "שלד ביוחקר" של הקבוצה: הטבלה, הגרף, תיאור הגרף, ותמונה של התוצאות עם תיאור מתחתיה.</div>
 <p style="font-size:16px"><b>אפשר לבחור:</b> לבנות כאן באפליקציה (שלבים 1 עד 4), או לבנות לבד באקסל או בגוגל שיט.</p>
 <details class="tip" style="background:#EEF4F0;border-color:var(--ink)"><summary style="cursor:pointer;font-weight:700">📊 בונים לבד באקסל או בגוגל שיט: הנחיות</summary>
 <ol class="ex" style="padding-inline-start:22px;line-height:1.8;margin-top:8px">
@@ -36,12 +45,13 @@ app.innerHTML=`<span class="note">ביוחקר · פרק התוצאות</span>
 <div class="write">המשתנה הבלתי תלוי: מה שיניתם בכוונה, עם יחידות. המשתנה התלוי: מה הושפע, עם שם האורגניזם. דרך המדידה: מה מדדתם בפועל, עם יחידות. היא תופיע בכותרת הטבלה.</div>
 <label>שאלת החקר${inp('rq','מהי השפעת ... על ...?')}</label>
 <div class="two"><label>המשתנה הבלתי תלוי${inp('iv','למשל: ריכוז ...')}</label><label>יחידות${inp('ivu','%')}</label></div>
-<div class="two"><label>המשתנה התלוי${inp('dv','למשל: מידת עיכוב תרבית החיידק')}</label><label>שם האורגניזם בלטינית<input id="org" dir="ltr" style="font-style:italic" placeholder="Escherichia coli"></label></div>
+<div class="two"><label>המשתנה התלוי${inp('dv',KD.dv)}</label><label>שם האורגניזם בלטינית<input id="org" dir="ltr" style="font-style:italic" placeholder="${KD.org}"></label></div>
+<div class="tip">${KD.tip}</div>
 <div class="tip" style="direction:rtl">🔤 <b>שם מדעי</b>: באותיות לטיניות ובאיטליק. שם הסוג באות ראשונה גדולה, ושם המין באותיות קטנות. למשל: <i dir="ltr">Escherichia coli</i> · <i dir="ltr">Staphylococcus aureus</i> · <i dir="ltr">Bacillus subtilis</i> · שמרים: <i dir="ltr">Saccharomyces cerevisiae</i> · שום: <i dir="ltr">Allium sativum</i> (בשמרים ובשום זה לא חובה).</div>
 <div class="fb" id="forg"></div>
-<div class="two"><label>דרך המדידה (מה מדדתם בפועל)${inp('ms','למשל: קוטר הילת העיכוב')}</label><label>יחידות המדידה${inp('dvu','מ״מ או ס״מ')}</label></div></div>
+<div class="two"><label>דרך המדידה (מה מדדתם בפועל)${inp('ms',KD.ms)}</label><label>יחידות המדידה${inp('dvu',KD.u)}</label></div></div>
 <div class="c"><div class="step"><b>2</b><h2>הטבלה</h2></div>
-<div class="write">כמה חזרות יש לכל טיפול? (למשל: 3 צלחות × 4 דיסקיות = 12 חזרות.) <b>בכותרת</b>: "השפעת [המשתנה הבלתי תלוי] על [המשתנה התלוי]". <b>בתוך הטבלה</b>, מעל החזרות: דרך המדידה ויחידות (נכנס לבד משלב 1).</div>
+<div class="write">כמה חזרות יש לכל טיפול? (${KD.reps}.) <b>בכותרת</b>: "השפעת [המשתנה הבלתי תלוי] על [המשתנה התלוי]". <b>בתוך הטבלה</b>, מעל החזרות: דרך המדידה ויחידות (נכנס לבד משלב 1).</div>
 <div class="three"><label>כמה טיפולים? (כולל הבקרה)${inp('ntr')}</label><label>מספר חזרות לכל טיפול${inp('reps')}</label><label>כמה פעמים מדדתם? (זמני מדידה)${inp('times','1')}</label></div><button class="btn p" id="mk">בניית הטבלה</button>
 <label>כותרת הטבלה${inp('tt','טבלה 1: השפעת ... על ...')}</label><div class="fb" id="ftt"></div>
 <div id="tw" style="display:none;flex-direction:column;gap:10px"><div class="tabs" id="tabs"></div><div class="tw" id="raw"></div>
@@ -58,7 +68,7 @@ app.innerHTML=`<span class="note">ביוחקר · פרק התוצאות</span>
 <div class="c" id="prodc"><div class="step"><b>✓</b><h2>מורידים ומעלים לפרק התוצאות</h2></div>
 <div class="row"><button class="btn p" id="copy">📋 העתקת הטבלה</button><button class="btn" id="png">🖼️ הורדת הגרף כתמונה</button><button class="btn" id="pdf">⬇️ PDF</button></div>
 <div class="fb" id="fb"></div>
-<div class="tip">בעבודה הכתובה (השלד ב-Classroom), בפרק התוצאות: מדביקים את הטבלה (Ctrl+V), מוסיפים את תמונת הגרף ואת תיאור הגרף, ואחריהם תמונה של התוצאות ותיאור שלה מתחתיה.</div>
+<div class="tip">בקובץ "שלד ביוחקר" של הקבוצה, בפרק התוצאות: מדביקים את הטבלה (Ctrl+V), מוסיפים את תמונת הגרף ואת תיאור הגרף, ואחריהם תמונה של התוצאות ותיאור שלה מתחתיה.</div>
 <div class="prod" id="prod" style="display:none"></div></div>`;
 ['rq','iv','ivu','dv','org','ms','dvu','ntr','reps','times','tt','gt','gx','gy','desc'].forEach(id=>{const e=$(id);if(S[id]!=null)e.value=S[id];e.oninput=()=>{S[id]=e.value;save();if(['iv','ivu','dvu','tt','org','ms'].includes(id))head();if(id==='org')orgCheck();titleCheck();draw()}});
 function titleCheck(){[['tt','ftt'],['gt','fgt']].forEach(([k,f])=>{const t=(S[k]||'').trim(),e=$(f);if(!t){e.className='fb';e.textContent='';return}const m=[];
@@ -112,7 +122,7 @@ function tsv(){const out=[];for(let t=0;t<NT();t++){const st=stats(t);if(!st.som
  const h=[`${S.iv||''}${S.ivu?` (${S.ivu})`:''}`];for(let i=1;i<=R();i++)h.push('חזרה '+i);h.push('ממוצע'+du,'סטיית תקן'+du,'אחוז סטיית תקן (%)');out.push(h.join('\t'));
  st.forEach(s=>{const r=[s.l];for(let i=0;i<R();i++)r.push(cell(s.l,t,i)??'');r.push(f2(s.m),f2(s.s),cv(s.m,s.s));out.push(r.join('\t'))});out.push('')}return out.join('\n')}
 const msg=(ok,t)=>{$('fb').className='fb '+(ok?'ok':'no');$('fb').textContent=(ok?'✓ ':'✗ ')+t};
-$('copy').onclick=async()=>{const t=tsv();if(!t)return msg(0,'הטבלה עדיין ריקה.');try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}msg(1,'הטבלה הועתקה. עכשיו מדביקים בפרק התוצאות בעבודה הכתובה.')};
+$('copy').onclick=async()=>{const t=tsv();if(!t)return msg(0,'הטבלה עדיין ריקה.');try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}msg(1,'הטבלה הועתקה. עכשיו מדביקים בפרק התוצאות בקובץ "שלד ביוחקר".')};
 $('png').onclick=()=>{const v=svg();if(!v)return msg(0,'קודם ממלאים את הטבלה.');const img=new Image(),c=document.createElement('canvas');c.width=1520;c.height=860;
  img.onload=()=>{const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);const a=document.createElement('a');a.download='גרף.png';a.href=c.toDataURL('image/png');a.click()};
  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(v.replace('width="100%"','width="760" height="430"'))};
