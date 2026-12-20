@@ -12,10 +12,13 @@ const inp=(id,ph)=>`<input id="${id}" placeholder="${esc(ph||'')}">`;
 app.innerHTML=`<span class="note">ביוחקר · פרק התוצאות</span>
 <h1>${esc(G.students||'פרק התוצאות')}${G.name?' · '+esc(G.name):''}</h1>
 <div class="c"><div class="step"><b>1</b><h2>המשתנים</h2></div>
-<div class="write">המשתנה הבלתי תלוי: מה שיניתם בכוונה. המשתנה התלוי: מה מדדתם ומה המדידה מבטאת. לכל משתנה יחידות.</div>
+<div class="write">המשתנה הבלתי תלוי: מה שיניתם בכוונה, עם יחידות. המשתנה התלוי: מה הושפע, עם שם האורגניזם. דרך המדידה: מה מדדתם בפועל, עם יחידות. היא תופיע בכותרת הטבלה.</div>
 <label>שאלת החקר${inp('rq','מהי השפעת ... על ...?')}</label>
 <div class="two"><label>המשתנה הבלתי תלוי${inp('iv','למשל: ריכוז ...')}</label><label>יחידות${inp('ivu','%')}</label></div>
-<div class="two"><label>המשתנה התלוי${inp('dv')}</label><label>יחידות${inp('dvu')}</label></div></div>
+<div class="two"><label>המשתנה התלוי${inp('dv','למשל: מידת עיכוב תרבית החיידק')}</label><label>שם האורגניזם בלטינית<input id="org" dir="ltr" style="font-style:italic" placeholder="Escherichia coli"></label></div>
+<div class="tip" style="direction:rtl">🔤 <b>שם מדעי</b>: באותיות לטיניות ובאיטליק. שם הסוג באות ראשונה גדולה, ושם המין באותיות קטנות. למשל: <i dir="ltr">Escherichia coli</i> · <i dir="ltr">Staphylococcus aureus</i> · <i dir="ltr">Bacillus subtilis</i> · שמרים: <i dir="ltr">Saccharomyces cerevisiae</i> · שום: <i dir="ltr">Allium sativum</i> (בשמרים ובשום זה לא חובה).</div>
+<div class="fb" id="forg"></div>
+<div class="two"><label>דרך המדידה (מה מדדתם בפועל)${inp('ms','למשל: קוטר הילת העיכוב')}</label><label>יחידות המדידה${inp('dvu','מ״מ או ס״מ')}</label></div></div>
 <div class="c"><div class="step"><b>2</b><h2>הטבלה</h2></div>
 <div class="write">כמה חזרות יש לכל טיפול? (למשל: 3 צלחות × 4 דיסקיות = 12 חזרות.) כותרת הטבלה: "השפעת ... על ...".</div>
 <div class="three"><label>מספר חזרות לכל טיפול${inp('reps')}</label><label>כמה פעמים מדדתם? (זמני מדידה)${inp('times','1')}</label><label>&nbsp;<button class="btn p" id="mk">בניית הטבלה</button></label></div>
@@ -36,7 +39,10 @@ app.innerHTML=`<span class="note">ביוחקר · פרק התוצאות</span>
 <div class="fb" id="fb"></div>
 <div class="tip">בגיליון, בלשונית "📝 הניסוי שלנו": לוחצים על התא A10 ומדביקים את הטבלה (Ctrl+V). את הגרף: הוספה ← תמונה ← תמונה מעל התאים. את הטקסטים מעתיקים לתאים שלהם.</div>
 <div class="prod" id="prod" style="display:none"></div></div>`;
-['rq','iv','ivu','dv','dvu','reps','times','tt','gt','gx','gy','desc'].forEach(id=>{const e=$(id);if(S[id]!=null)e.value=S[id];e.oninput=()=>{S[id]=e.value;save();if(['iv','ivu','dvu','tt'].includes(id))head();draw()}});
+['rq','iv','ivu','dv','org','ms','dvu','reps','times','tt','gt','gx','gy','desc'].forEach(id=>{const e=$(id);if(S[id]!=null)e.value=S[id];e.oninput=()=>{S[id]=e.value;save();if(['iv','ivu','dvu','tt','org','ms'].includes(id))head();if(id==='org')orgCheck();draw()}});
+function orgCheck(){const o=(S.org||'').trim(),e=$('forg');if(!o){e.className='fb';e.textContent='';return}const ok=/^[A-Z][a-z]+( (sp\.|[a-z]+))?$/.test(o);e.className='fb '+(ok?'ok':'no');e.textContent=ok?'✓ כתיבה נכונה':'✗ שם הסוג באות ראשונה גדולה, ושם המין באותיות קטנות. למשל: Escherichia coli'}
+const it=t=>{const o=(S.org||'').trim();let h=esc(t);if(o)h=h.split(esc(o)).join('<i dir="ltr">'+esc(o)+'</i>');return h};
+const itS=t=>{const o=(S.org||'').trim();let h=esc(t);if(o)h=h.split(esc(o)).join('<tspan font-style="italic">'+esc(o)+'</tspan>');return h};
 let T=0;const R=()=>num(S.reps)||0,NT=()=>Math.max(1,num(S.times)||1);
 const cell=(l,t,i)=>(((S.data[t]||{})[l])||[])[i],vals=(l,t)=>{const a=[];for(let i=0;i<R();i++){const v=num(cell(l,t,i));if(v!=null)a.push(v)}return a};
 const stats=t=>S.lev.filter(l=>num(l)!=null).map(l=>{const v=vals(l,t),m=v.length?mean(v):null,s=sd(v);return{x:+l,l,v,m,s}}).sort((a,b)=>a.x-b.x);
@@ -48,21 +54,21 @@ function build(){if(!S.built||!R())return;$('tw').style.display='flex';if(T>=NT(
  $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{T=+b.dataset.t;build()});
  if($('tname'))$('tname').onchange=e=>{S.tn[T]=e.target.value;save();build()};
  const du=S.dvu?` (${esc(S.dvu)})`:'';
- let h=`<table><caption>${esc(S.tt||'טבלה 1')}${NT()>1?' · '+esc(tname(T)):''}</caption><tr><th>${esc(S.iv||'המשתנה הבלתי תלוי')}${S.ivu?` (${esc(S.ivu)})`:''}</th>`;
- for(let i=1;i<=R();i++)h+=`<th>חזרה ${i}</th>`;h+=`<th>ממוצע${du}</th><th>סטיית תקן${du}</th><th>אחוז סטיית תקן (%)</th></tr>`;
+ let h=`<table><caption>${it(S.tt||'טבלה 1')}${NT()>1?' · '+esc(tname(T)):''}</caption><tr><th rowspan=2>${esc(S.iv||'המשתנה הבלתי תלוי')}${S.ivu?` (${esc(S.ivu)})`:''}</th><th colspan=${R()}>${esc(S.ms||'דרך המדידה')}${du}</th><th rowspan=2>ממוצע${du}</th><th rowspan=2>סטיית תקן${du}</th><th rowspan=2>אחוז סטיית תקן (%)</th></tr><tr>`;
+ for(let i=1;i<=R();i++)h+=`<th>חזרה ${i}</th>`;h+='</tr>';
  S.lev.forEach((l,r)=>{h+=`<tr><td><input data-lev="${r}" value="${esc(l)}"></td>`;for(let i=0;i<R();i++)h+=`<td><input data-l="${esc(l)}" data-i="${i}" value="${esc(cell(l,T,i)??'')}"></td>`;h+='<td class="calc"></td><td class="calc"></td><td class="calc"></td></tr>'});
  $('raw').innerHTML=h+'</table>';
  $('raw').querySelectorAll('input[data-i]').forEach(e=>e.oninput=()=>{const l=e.dataset.l;S.data[T]=S.data[T]||{};S.data[T][l]=S.data[T][l]||[];S.data[T][l][+e.dataset.i]=e.value;save();calc()});
  $('raw').querySelectorAll('input[data-lev]').forEach(e=>e.onchange=()=>{const r=+e.dataset.lev,o=S.lev[r];S.lev[r]=e.value;Object.values(S.data).forEach(d=>{if(d[o]){d[e.value]=d[o];delete d[o]}});save();build()});
  calc()}
-function calc(){const tr=$('raw').querySelectorAll('tr');S.lev.forEach((l,r)=>{const row=tr[r+1];if(!row)return;const v=vals(l,T),m=v.length?mean(v):null,s=sd(v),c=row.querySelectorAll('td.calc');c[0].textContent=f2(m);c[1].textContent=f2(s);c[2].textContent=cv(m,s)});draw()}
+function calc(){const tr=$('raw').querySelectorAll('tr');S.lev.forEach((l,r)=>{const row=tr[r+2];if(!row)return;const v=vals(l,T),m=v.length?mean(v):null,s=sd(v),c=row.querySelectorAll('td.calc');c[0].textContent=f2(m);c[1].textContent=f2(s);c[2].textContent=cv(m,s)});draw()}
 $('add').onclick=()=>{S.lev.push('');save();build()};
 const COLS=['#1F4D3A','#3A6EA5','#C98A1B','#7A4FA0'];
 function svg(){const sets=Array.from({length:NT()},(_,t)=>stats(t).filter(s=>s.m!=null));const all=sets.flat();if(all.length<2)return '';const multi=sets.filter(s=>s.length).length>1;
  const W=760,H=430,L=84,Rr=30,T0=50,B=70+(multi?26:0),xmx=Math.max(...all.map(p=>p.x))||1,y0=Math.max(...all.map(p=>p.m+(p.s||0)));
  const st=y0<=2?.5:y0<=5?1:y0<=12?2:y0<=30?5:y0<=60?10:y0<=150?20:50,ym=Math.ceil(y0/st)*st||1;
  const XL=x=>L+x/xmx*(W-L-Rr),Y=y=>H-B-y/ym*(H-T0-B),xs=[...new Set(all.map(p=>p.x))];const F='font-family="Rubik,Arial"';
- let s=`<svg xmlns="http://www.w3.org/2000/svg" direction="ltr" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;background:#fff"><rect width="${W}" height="${H}" fill="#fff"/><text x="${W/2}" y="28" text-anchor="middle" font-size="17" font-weight="700" ${F} direction="rtl">${esc(S.gt||'')}</text>`;
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" direction="ltr" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;background:#fff"><rect width="${W}" height="${H}" fill="#fff"/><text x="${W/2}" y="28" text-anchor="middle" font-size="17" font-weight="700" ${F} direction="rtl">${itS(S.gt||'')}</text>`;
  for(let y=0;y<=ym+1e-9;y+=st)s+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(y)}" y2="${Y(y)}" stroke="#E3EAE6"/><text x="${L-10}" y="${Y(y)+5}" text-anchor="end" font-size="13" ${F}>${+y.toFixed(2)}</text>`;
  xs.forEach(x=>s+=`<text x="${XL(x)}" y="${H-B+22}" text-anchor="middle" font-size="13" ${F}>${x}</text>`);
  s+=`<line x1="${L}" x2="${W-Rr}" y1="${H-B}" y2="${H-B}" stroke="#1F4D3A" stroke-width="2"/><line x1="${L}" x2="${L}" y1="${T0}" y2="${H-B}" stroke="#1F4D3A" stroke-width="2"/>`;
@@ -75,7 +81,7 @@ function svg(){const sets=Array.from({length:NT()},(_,t)=>stats(t).filter(s=>s.m
  return s+'</svg>'}
 function draw(){$('chart').innerHTML=svg()||'<p style="color:var(--mut);font-size:14px">הגרף יופיע כאן אחרי שממלאים את הטבלה.</p>'}
 function tsv(){const out=[];for(let t=0;t<NT();t++){const st=stats(t);if(!st.some(s=>s.v.length))continue;
- out.push((S.tt||'טבלה 1')+(NT()>1?' · '+tname(t):''));const du=S.dvu?` (${S.dvu})`:'';
+ out.push((S.tt||'טבלה 1')+(NT()>1?' · '+tname(t):''));const du=S.dvu?` (${S.dvu})`:'';out.push(['',(S.ms||'')+du].join('\t'));
  const h=[`${S.iv||''}${S.ivu?` (${S.ivu})`:''}`];for(let i=1;i<=R();i++)h.push('חזרה '+i);h.push('ממוצע'+du,'סטיית תקן'+du,'אחוז סטיית תקן (%)');out.push(h.join('\t'));
  st.forEach(s=>{const r=[s.l];for(let i=0;i<R();i++)r.push(cell(s.l,t,i)??'');r.push(f2(s.m),f2(s.s),cv(s.m,s.s));out.push(r.join('\t'))});out.push('')}return out.join('\n')}
 const msg=(ok,t)=>{$('fb').className='fb '+(ok?'ok':'no');$('fb').textContent=(ok?'✓ ':'✗ ')+t};
@@ -84,7 +90,7 @@ $('png').onclick=()=>{const v=svg();if(!v)return msg(0,'קודם ממלאים א
  img.onload=()=>{const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);const a=document.createElement('a');a.download='גרף.png';a.href=c.toDataURL('image/png');a.click()};
  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(v.replace('width="100%"','width="760" height="430"'))};
 $('pdf').onclick=()=>{const tb=[];for(let t=0;t<NT();t++){if(stats(t).some(s=>s.v.length)){T=t;build();tb.push($('raw').innerHTML.replace(/<input[^>]*value="([^"]*)"[^>]*>/g,'$1'))}}
- $('prod').style.display='flex';$('prod').innerHTML=`<h3>פרק התוצאות · ${esc(G.students)}</h3><p><b>שאלת החקר:</b> ${esc(S.rq||'')}</p><p><b>המשתנה הבלתי תלוי:</b> ${esc(S.iv||'')} (${esc(S.ivu||'')}). <b>המשתנה התלוי:</b> ${esc(S.dv||'')} (${esc(S.dvu||'')}).</p>${tb.map(x=>'<div class="tw">'+x+'</div>').join('')}<div style="max-width:640px">${svg()}</div><p><b>תיאור הגרף:</b> ${esc(S.desc||'').replace(/\n/g,'<br>')}</p>`;
+ $('prod').style.display='flex';$('prod').innerHTML=`<h3>פרק התוצאות · ${esc(G.students)}</h3><p><b>שאלת החקר:</b> ${esc(S.rq||'')}</p><p><b>המשתנה הבלתי תלוי:</b> ${esc(S.iv||'')} (${esc(S.ivu||'')}). <b>המשתנה התלוי:</b> ${esc(S.dv||'')} ${S.org?'<i dir="ltr">'+esc(S.org)+'</i>':''}. <b>דרך המדידה:</b> ${esc(S.ms||'')} (${esc(S.dvu||'')}).</p>${tb.map(x=>'<div class="tw">'+x+'</div>').join('')}<div style="max-width:640px">${svg()}</div><p><b>תיאור הגרף:</b> ${esc(S.desc||'').replace(/\n/g,'<br>')}</p>`;
  print();$('prod').style.display='none'};
-if(!S.reps&&G.reps){} build();draw();
+if(!S.reps&&G.reps){} build();draw();orgCheck();
 })();

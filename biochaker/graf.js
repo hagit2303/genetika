@@ -9,7 +9,7 @@ function svg(series,T,X,Y){const all=series.flatMap(s=>s.pts);if(all.length<2)re
  const W=760,H=430,L=84,R=30,T0=50,B=70+(multi?26:0),xmx=Math.max(...all.map(p=>p.x))||1,y0=Math.max(...all.map(p=>p.m+p.s));
  const st=y0<=2?.5:y0<=5?1:y0<=12?2:y0<=30?5:y0<=60?10:y0<=150?20:50,ym=Math.ceil(y0/st)*st||1;
  const XL=x=>L+x/xmx*(W-L-R),Yv=y=>H-B-y/ym*(H-T0-B),xs=[...new Set(all.map(p=>p.x))].sort((a,b)=>a-b);
- let s=`<svg xmlns="http://www.w3.org/2000/svg" direction="ltr" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;background:#fff"><rect width="${W}" height="${H}" fill="#fff"/><text x="${W/2}" y="28" text-anchor="middle" font-size="17" font-weight="700" font-family="Rubik,Arial" direction="rtl">${esc(T)}</text>`;
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" direction="ltr" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;background:#fff"><rect width="${W}" height="${H}" fill="#fff"/><text x="${W/2}" y="28" text-anchor="middle" font-size="17" font-weight="700" font-family="Rubik,Arial" direction="rtl">${esc(T).replace(/([A-Z][a-z]+ (sp\.|[a-z]+))/g,'<tspan font-style="italic">$1</tspan>')}</text>`;
  for(let y=0;y<=ym+1e-9;y+=st)s+=`<line x1="${L}" x2="${W-R}" y1="${Yv(y)}" y2="${Yv(y)}" stroke="#E3EAE6"/><text x="${L-10}" y="${Yv(y)+5}" text-anchor="end" font-size="13" font-family="Rubik,Arial">${+y.toFixed(2)}</text>`;
  xs.forEach(x=>s+=`<text x="${XL(x)}" y="${H-B+22}" text-anchor="middle" font-size="13" font-family="Rubik,Arial">${x}</text>`);
  s+=`<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="#1F4D3A" stroke-width="2"/><line x1="${L}" x2="${L}" y1="${T0}" y2="${H-B}" stroke="#1F4D3A" stroke-width="2"/>`;

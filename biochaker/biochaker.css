@@ -35,3 +35,4 @@ svg text{font-family:Rubik,Arial,sans-serif;fill:#1F4D3A}
 .prod{border:2px dashed var(--ink);padding:16px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.6;background:#fff}
 .err{background:#fff;border:2px solid var(--red);padding:18px}
 @media print{body{background:#fff;padding:0}.w>*:not(#prodc){display:none!important}#prodc{border:0;padding:0}#prodc .btn,#prodc .row,#prodc .step,#prodc .fb{display:none!important}.prod{border:0;padding:0}}
+i[dir=ltr]{unicode-bidi:isolate}
