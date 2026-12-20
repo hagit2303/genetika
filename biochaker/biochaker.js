@@ -184,12 +184,15 @@ function copyEvt(html,text){let ok=false;const h=e=>{e.clipboardData.setData('te
  document.addEventListener('copy',h);try{document.execCommand('copy')}catch(e){}document.removeEventListener('copy',h);return ok}
 async function copyRich(html,text){html=wrapDoc(html);
  if(navigator.clipboard&&window.ClipboardItem){try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})]);return true}catch(e){}}
- if(copyEvt(html,text))return true;
- try{await navigator.clipboard.writeText(text);return true}catch(e){}return false}
+ return copyEvt(html,text)}
+// אם הדפדפן חוסם העתקה: מציגים את הטבלה כטקסט רגיל (לא תיבות) ומסמנים אותה, כדי להעתיק ידנית
+function manual(h){const g=$('gimg');g.style.display='block';g.innerHTML='<p><b>הדפדפן הזה לא נתן להעתיק ישירות.</b> הטבלה מסומנת כאן למטה: מעתיקים אותה עכשיו (Ctrl+C, במק: Cmd+C, בטאבלט: לחיצה ארוכה ← העתק) ומדביקים בשלד.</p><div id="mtab" class="tw" style="background:#fff"></div><button class="btn" id="msel" style="margin-top:8px">סימון הטבלה מחדש</button>';
+ $('mtab').innerHTML=h;const sel=()=>{const r=document.createRange();r.selectNodeContents($('mtab'));const s=getSelection();s.removeAllRanges();s.addRange(r)};$('msel').onclick=sel;sel();g.scrollIntoView({block:'center'})}
+function copied(ok,h,t){if(ok){$('gimg').style.display='none';return msg(1,t)}msg(0,'ההעתקה נחסמה בדפדפן הזה. מעתיקים את הטבלה שמופיעה למטה.');manual(h)}
 $('copyp').onclick=async()=>{if(!used().length)return msg(0,'הטבלה עדיין ריקה: קודם ממלאים את הטבלה הגולמית בשלב 2.');
- msg(await copyRich(docProc(),tsvProc()),'הטבלה המעובדת הועתקה! עוברים לפרק התוצאות בקובץ "שלד ביוחקר" ומדביקים (Ctrl+V, במק: Cmd+V).')};
+ copied(await copyRich(docProc(),tsvProc()),docProc(),'הטבלה המעובדת הועתקה! עוברים לפרק התוצאות בקובץ "שלד ביוחקר" ומדביקים (Ctrl+V, במק: Cmd+V).')};
 $('copy').onclick=async()=>{if(!used().length)return msg(0,'הטבלה עדיין ריקה: קודם ממלאים את הטבלה הגולמית בשלב 2.');
- msg(await copyRich(docRaw(),tsv()),'הטבלה הגולמית הועתקה! עוברים לפרק הנספחים בקובץ "שלד ביוחקר" ומדביקים (Ctrl+V, במק: Cmd+V).')};
+ copied(await copyRich(docRaw(),tsv()),docRaw(),'הטבלה הגולמית הועתקה! עוברים לפרק הנספחים בקובץ "שלד ביוחקר" ומדביקים (Ctrl+V, במק: Cmd+V).')};
 // הגרף כתמונה
 function pngBlob(){return new Promise((res,rej)=>{const v=svg();if(!v)return rej(new Error('empty'));const img=new Image(),c=document.createElement('canvas');c.width=1520;c.height=860;
  img.onload=()=>{const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/png')};img.onerror=rej;
