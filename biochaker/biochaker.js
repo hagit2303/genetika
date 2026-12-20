@@ -65,10 +65,10 @@ app.innerHTML=`<span class="note">ביוחקר · פרק התוצאות</span>
 <div class="two"><label>דרך המדידה (מה מדדתם בפועל)${inp('ms',KD.ms)}</label><label>יחידות המדידה${inp('dvu',KD.u)}</label></div></div>
 <div class="c"><div class="step"><b>2</b><h2>הטבלאות: גולמית ומעובדת</h2></div>
 <div class="write">כמה חזרות יש לכל טיפול? (${KD.reps}.) <b>בכותרת</b>: "השפעת [המשתנה הבלתי תלוי] על [המשתנה התלוי]". <b>בתוך הטבלה</b>, מעל החזרות: דרך המדידה ויחידות (נכנס לבד משלב 1).<br>ממלאים כאן את <b>הטבלה הגולמית</b> (כל החזרות). האפליקציה בונה ממנה לבד את <b>הטבלה המעובדת</b>: ממוצע, סטיית תקן ואחוז סטיית תקן.</div>
-<div class="three"><label>כמה טיפולים? (כולל הבקרה)${inp('ntr')}</label><label>מספר חזרות לכל טיפול${inp('reps')}</label><label>כמה פעמים מדדתם? (זמני מדידה)${inp('times','1')}</label></div><button class="btn p" id="mk">בניית הטבלה</button>
+<div class="three"><label>כמה טיפולים? (כולל הבקרה)${inp('ntr')}</label><label>מספר חזרות לכל טיפול${inp('reps')}</label><label>כמה פעמים מדדתם? (זמני מדידה)${inp('times','1')}</label></div><button class="btn p" id="mk">בניית הטבלה</button><div class="fb" id="mkf"></div>
 <label>כותרת הטבלה${inp('tt','טבלה 1: השפעת ... על ...')}</label><div class="fb" id="ftt"></div>
 <div id="tw" style="display:none;flex-direction:column;gap:10px"><div class="tabs" id="tabs"></div><p style="font-weight:700;margin:6px 0 0">📎 טבלה גולמית · עולה לפרק ט (נספחים), תחת "נספח 1: תוצאות גולמיות"</p><div class="tw" id="raw"></div><p style="font-weight:700;margin:10px 0 0">📊 טבלה מעובדת · עולה לפרק התוצאות</p><div class="tw" id="proc"></div>
-<div class="row"><button class="btn" id="add">+ הוספת טיפול</button><span style="font-size:14px;color:var(--mut)">הטבלה המעובדת מחושבת לבד.</span></div>
+<div class="row"><button class="btn" id="add">+ הוספת טיפול</button><span style="font-size:14px;color:var(--mut)">הטבלה המעובדת מחושבת לבד. צריך פחות טיפולים? לוחצים על ✕ בשורה של הטיפול, או משנים את המספר למעלה ולוחצים שוב על "בניית הטבלה". הנתונים בשאר הטיפולים נשמרים.</span></div>
 <div class="tip">📐 <b>ממוצע</b>: ערך אחד שמייצג את כל החזרות. <b>סטיית תקן</b>: כמה החזרות מפוזרות סביב הממוצע (קטנה = החזרות דומות זו לזו). <b>אחוז סטיית תקן</b>: סטיית התקן ביחס לממוצע, כדי להשוות פיזור בין טיפולים. כשהממוצע 0 אי אפשר לחשב, ולכן מופיע "—".</div></div></div>
 <div class="c"><div class="step"><b>3</b><h2>הגרף</h2></div>
 <div class="write">כותרת: "השפעת [המשתנה הבלתי תלוי] על [המשתנה התלוי]", כמו בטבלה. ציר X: המשתנה הבלתי תלוי ויחידות. ציר Y: הממוצע של המשתנה התלוי ויחידות. קווי סטיית התקן נוספים לבד.</div>
@@ -122,7 +122,17 @@ let T=0;const R=()=>num(S.reps)||0,NT=()=>Math.max(1,num(S.times)||1);
 const cell=(l,t,i)=>(((S.data[t]||{})[l])||[])[i],vals=(l,t)=>{const a=[];for(let i=0;i<R();i++){const v=num(cell(l,t,i));if(v!=null)a.push(v)}return a};
 const stats=t=>S.lev.filter(l=>num(l)!=null).map(l=>{const v=vals(l,t),m=v.length?mean(v):null,s=sd(v);return{x:+l,l,v,m,s}}).sort((a,b)=>a.x-b.x);
 const tname=t=>(S.tn[t]||`זמן ${t+1}`);
-$('mk').onclick=()=>{if(!num(S.ntr)){$('ntr').focus();return}if(!R()){$('reps').focus();return}while(S.lev.length<num(S.ntr))S.lev.push('');S.built=1;save();build()};
+const rowHas=r=>{const l=S.lev[r];if(String(l??'').trim()!=='')return true;return Object.values(S.data).some(d=>(d[l]||[]).some(v=>String(v??'').trim()!==''))};
+const dropRow=r=>{const l=S.lev[r];S.lev.splice(r,1);if(!S.lev.includes(l))Object.values(S.data).forEach(d=>{delete d[l]})};
+const syncN=()=>{S.ntr=String(S.lev.length);$('ntr').value=S.ntr};
+const mkMsg=(ok,t)=>{const f=$('mkf');f.className='fb '+(ok?'ok':'no');f.textContent=t};
+let mkArm=0;
+$('mk').onclick=()=>{const n=num(S.ntr);if(!n||n<1){$('ntr').focus();return}if(!R()){$('reps').focus();return}
+ if(n<S.lev.length){const gone=[];for(let r=n;r<S.lev.length;r++)if(rowHas(r))gone.push(S.lev[r]||'(בלי שם)');
+  if(gone.length&&mkArm!==n){mkArm=n;mkMsg(0,`⚠️ יש נתונים בטיפולים שיימחקו: ${gone.join(', ')}. לחיצה נוספת על "בניית הטבלה" תמחק אותם. רוצים למחוק טיפול אחר? לוחצים על ✕ בשורה שלו.`);return}
+  while(S.lev.length>n)dropRow(S.lev.length-1)}
+ mkArm=0;while(S.lev.length<n)S.lev.push('');S.built=1;save();build();mkMsg(1,'✓ הטבלה עודכנה. הנתונים שכבר הוקלדו נשמרו.')};
+['ntr','reps','times'].forEach(id=>$(id).addEventListener('input',()=>{mkArm=0;if(S.built)mkMsg(0,'שיניתם מספר? לוחצים שוב על "בניית הטבלה" כדי לעדכן את הטבלה.')}));
 function head(){const r=$('raw').querySelector('tr');if(!r)return;build()}
 function build(){if(!S.built||!R())return;$('tw').style.display='flex';if(T>=NT())T=0;
  $('tabs').innerHTML=NT()>1?Array.from({length:NT()},(_,t)=>`<button data-t="${t}" class="${t===T?'sel':''}">${esc(tname(t))}</button>`).join('')+`<input id="tname" style="width:150px" placeholder="שם הזמן (למשל: 24 שעות)" value="${esc(S.tn[T]||'')}">`:'';
@@ -131,15 +141,18 @@ function build(){if(!S.built||!R())return;$('tw').style.display='flex';if(T>=NT(
  const du=S.dvu?` (${esc(S.dvu)})`:'';
  let h=`<table><caption>נספח 1: ${it((S.tt||'').replace(/^טבלה\s*\d*\s*:?\s*/,'')||'תוצאות גולמיות')}${NT()>1?' · '+esc(tname(T)):''}</caption><tr><th rowspan=2>${esc(S.iv||'המשתנה הבלתי תלוי')}${S.ivu?` (${esc(S.ivu)})`:''}</th><th colspan=${R()}>${esc(S.ms||'דרך המדידה')}${du}</th></tr><tr>`;
  for(let i=1;i<=R();i++)h+=`<th>חזרה ${i}</th>`;h+='</tr>';
- S.lev.forEach((l,r)=>{h+=`<tr><td><input data-lev="${r}" placeholder="?" value="${esc(l)}"></td>`;for(let i=0;i<R();i++)h+=`<td><input data-l="${esc(l)}" data-i="${i}" value="${esc(cell(l,T,i)??'')}"></td>`;h+='</tr>'});
+ S.lev.forEach((l,r)=>{h+=`<tr><td style="white-space:nowrap"><button type="button" class="del" data-del="${r}" title="מחיקת הטיפול">✕</button><input data-lev="${r}" placeholder="?" value="${esc(l)}"></td>`;for(let i=0;i<R();i++)h+=`<td><input data-l="${esc(l)}" data-i="${i}" value="${esc(cell(l,T,i)??'')}"></td>`;h+='</tr>'});
  $('raw').innerHTML=h+'</table>';
  $('raw').querySelectorAll('input[data-i]').forEach(e=>e.oninput=()=>{const l=e.dataset.l;S.data[T]=S.data[T]||{};S.data[T][l]=S.data[T][l]||[];S.data[T][l][+e.dataset.i]=e.value;save();calc()});
+ $('raw').querySelectorAll('button[data-del]').forEach(b=>b.onclick=()=>{const r=+b.dataset.del;if(S.lev.length<2)return;
+  if(rowHas(r)&&!b.classList.contains('arm')){$('raw').querySelectorAll('button.arm').forEach(x=>{x.classList.remove('arm');x.textContent='✕'});b.classList.add('arm');b.textContent='למחוק?';return}
+  dropRow(r);syncN();save();build();mkMsg(1,'✓ הטיפול נמחק.')});
  $('raw').querySelectorAll('input[data-lev]').forEach(e=>e.oninput=()=>{const r=+e.dataset.lev,o=S.lev[r],n=e.value;if(o===n)return;S.lev[r]=n;Object.values(S.data).forEach(d=>{if(d[o]!=null){d[n]=d[o];delete d[o]}});e.closest('tr').querySelectorAll('input[data-l]').forEach(x=>x.dataset.l=n);save();calc()});
  calc()}
 function procHTML(t){const du=S.dvu?` (${esc(S.dvu)})`:'';let h=`<table><caption>${it(S.tt||'טבלה 1')}${NT()>1?' · '+esc(tname(t)):''}</caption><tr><th>${esc(S.iv||'המשתנה הבלתי תלוי')}${S.ivu?` (${esc(S.ivu)})`:''}</th><th>ממוצע ${esc(S.ms||'')}${du}</th><th>סטיית תקן${du}</th><th>אחוז סטיית תקן (%)</th></tr>`;
  stats(t).forEach(s=>{h+=`<tr><td>${esc(s.l)}</td><td class="calc">${f2(s.m)}</td><td class="calc">${f2(s.s)}</td><td class="calc">${cv(s.m,s.s)}</td></tr>`});return h+'</table><p style="font-size:14px;margin:4px 0 0">התוצאות הגולמיות מופיעות בנספח 1.</p>'}
 function calc(){$('proc').innerHTML=procHTML(T);draw()}
-$('add').onclick=()=>{S.lev.push('');save();build()};
+$('add').onclick=()=>{S.lev.push('');syncN();save();build()};
 const COLS=['#1F4D3A','#3A6EA5','#C98A1B','#7A4FA0'];
 function svg(){const sets=Array.from({length:NT()},(_,t)=>stats(t).filter(s=>s.m!=null));const all=sets.flat();if(all.length<2)return '';const multi=sets.filter(s=>s.length).length>1;
  const W=760,H=430,L=84,Rr=30,T0=50,B=70+(multi?26:0),xmx=Math.max(...all.map(p=>p.x))||1,y0=Math.max(...all.map(p=>p.m+(p.s||0)));
