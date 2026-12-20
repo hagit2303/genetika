@@ -1,9 +1,15 @@
 (function(){
-const code=new URLSearchParams(location.search).get('s')||'';
+const code=new URLSearchParams(location.search).get('s')||'',code0=code;
 const G=GROUPS[code]||{name:'',students:'',levels:[],reps:3,times:1};
 const app=document.getElementById('app'),KEY='biochaker-app-'+(code||'free');
-let S=JSON.parse(localStorage.getItem(KEY)||'null')||{lev:[],reps:'',times:String(G.times),tn:[],data:{}};
-const save=()=>localStorage.setItem(KEY,JSON.stringify(S)),$=id=>document.getElementById(id);
+const fresh=()=>({lev:[],reps:'',times:String(G.times),tn:[],data:{}});
+let S,LS=true;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){LS=false}
+if(!S||typeof S!=='object')S=fresh();S.tn=S.tn||[];S.data=S.data||{};S.lev=S.lev||[];
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+const $=id=>document.getElementById(id);
+const hm=d=>d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+function showSaved(ok){const e=$('saved');if(!e)return;e.className='fb '+(ok?'ok':'no');e.textContent=ok?`✓ נשמר אוטומטית בדפדפן הזה · ${hm(new Date())}`:'✗ הדפדפן הזה לא מאפשר שמירה (אולי גלישה בסתר). הנתונים יימחקו כשסוגרים את הדף, אז חשוב להעתיק קוד גיבוי.'}
+const save=()=>{S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));LS=true}catch(e){LS=false}showSaved(LS)};
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=v=>v===''||v==null||isNaN(+v)?null:+v,mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
 const sd=a=>{if(a.length<2)return null;const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
@@ -67,12 +73,28 @@ app.innerHTML=`<span class="note">ביוחקר · פרק התוצאות</span>
 <div class="c"><div class="step"><b>4</b><h2>תיאור הגרף</h2></div>
 <div class="write">מחלקים את הגרף למגמות: "בטווח ... עד ... (ציר X) יש מגמת עלייה / ירידה / יציבות, מ-... עד ... (ציר Y, עם יחידות)". מתייחסים לשני הצירים. לא מתארים נקודה-נקודה, ולא מסבירים: הסבר שייך לדיון.</div>
 <textarea id="desc" style="min-height:140px"></textarea></div>
-<div class="c" id="prodc"><div class="step"><b>✓</b><h2>מורידים ומעלים לפרק התוצאות</h2></div>
-<div class="row"><button class="btn p" id="copyp">📋 העתקת הטבלה המעובדת (לפרק התוצאות)</button><button class="btn" id="copy">📎 העתקת הטבלה הגולמית (לנספחים)</button><button class="btn" id="png">🖼️ הורדת הגרף כתמונה</button><button class="btn" id="pdf">⬇️ PDF</button></div>
+<div class="c" id="prodc"><div class="step"><b>✓</b><h2>מעתיקים לקובץ "שלד ביוחקר"</h2></div>
+<div class="tip">לוחצים על כפתור, עוברים לקובץ "שלד ביוחקר" בגוגל דוקס, עומדים במקום הנכון ומדביקים (Ctrl+V, ובטאבלט: לחיצה ארוכה ← הדבקה). הטבלה נכנסת כטבלה אמיתית, והגרף כתמונה.</div>
+<div class="cpy">
+<button class="btn p big" id="copyp">📋 העתק את הטבלה לפרק התוצאות<small>הטבלה המעובדת: ממוצע, סטיית תקן, אחוז סטיית תקן</small></button>
+<button class="btn p big" id="copy">📎 העתק את הטבלה הגולמית לנספח<small>כל החזרות, וגם ממוצע, סטיית תקן ואחוז סטיית תקן</small></button>
+<button class="btn p big" id="copyg">📈 העתק את הגרף לפרק התוצאות<small>הגרף נכנס כתמונה</small></button>
+</div>
 <div class="fb" id="fb"></div>
-<div class="tip">בקובץ "שלד ביוחקר" של הקבוצה: <b>בפרק התוצאות</b> מדביקים את הטבלה המעובדת (Ctrl+V), מתחתיה את הגרף ואת תיאור הגרף, ואחריהם תמונה של התוצאות ותיאור שלה מתחתיה. <b>בפרק הנספחים</b> מדביקים את הטבלה הגולמית.</div>
-<div class="prod" id="prod" style="display:none"></div></div>`;
-['rq','iv','ivu','dv','org','ms','dvu','ntr','reps','times','tt','gt','gx','gy','desc'].forEach(id=>{const e=$(id);if(S[id]!=null)e.value=S[id];e.oninput=()=>{S[id]=e.value;save();if(['iv','ivu','dvu','tt','org','ms'].includes(id))head();if(id==='org')orgCheck();titleCheck();draw()}});
+<div id="gimg" class="gimg" style="display:none"></div>
+<div class="row"><button class="btn" id="png">🖼️ הורדת הגרף כתמונה</button><button class="btn" id="pdf">⬇️ שמירה כ-PDF</button></div>
+<div class="tip">בקובץ "שלד ביוחקר" של הקבוצה: <b>בפרק התוצאות</b> מדביקים את הטבלה המעובדת, מתחתיה את הגרף ואת תיאור הגרף, ואחריהם תמונה של התוצאות ותיאור שלה מתחתיה. <b>בפרק הנספחים</b> מדביקים את הטבלה הגולמית.</div>
+<div class="prod" id="prod"></div></div>
+<div class="c" id="savec"><div class="step"><b>💾</b><h2>הנתונים שלכם שמורים</h2></div>
+<div class="fb ok" id="saved"></div>
+<div class="tip">כל מה שכותבים כאן נשמר לבד, <b>בדפדפן הזה ובמכשיר הזה</b>. במכשיר אחר, בגלישה בסתר או אחרי ניקוי הדפדפן הנתונים לא יופיעו. לכן <b>בסוף כל עבודה</b>: מעתיקים קוד גיבוי ומדביקים אותו בסוף קובץ "שלד ביוחקר". ככה הנתונים שמורים גם בדרייב.</div>
+<div class="row"><button class="btn p" id="bk">💾 העתקת קוד גיבוי</button></div>
+<details class="tip" style="background:#EEF4F0;border-color:var(--ink)"><summary style="cursor:pointer;font-weight:700">♻️ שחזור הנתונים מקוד גיבוי (למשל במחשב אחר)</summary>
+<p style="margin:8px 0">מעתיקים מהשלד את כל השורה שמתחילה ב"ביוחקר-גיבוי", מדביקים כאן ולוחצים על "שחזור".</p>
+<textarea id="rs" dir="ltr" style="min-height:70px;width:100%;font-family:monospace;font-size:12px" placeholder="ביוחקר-גיבוי:..."></textarea>
+<div class="row" style="margin-top:8px"><button class="btn" id="rsb">♻️ שחזור</button><button class="btn" id="undo" style="display:none">↩️ ביטול השחזור</button></div>
+<div class="fb" id="rsf"></div></details></div>`;
+const FIELDS=['rq','iv','ivu','dv','org','ms','dvu','ntr','reps','times','tt','gt','gx','gy','desc'];FIELDS.forEach(id=>{const e=$(id);if(S[id]!=null)e.value=S[id];e.oninput=()=>{S[id]=e.value;save();if(['iv','ivu','dvu','tt','org','ms'].includes(id))head();if(id==='org')orgCheck();titleCheck();draw()}});
 function titleCheck(){[['tt','ftt'],['gt','fgt']].forEach(([k,f])=>{const t=(S[k]||'').trim(),e=$(f);if(!t){e.className='fb';e.textContent='';return}const m=[];
  if(!t.includes('השפעת'))m.push('מתחילים ב"השפעת".');
  if(S.dv&&!t.includes(S.dv.trim()))m.push(`בכותרת צריך להופיע המשתנה התלוי: "${S.dv.trim()}".`);
@@ -121,21 +143,78 @@ function svg(){const sets=Array.from({length:NT()},(_,t)=>stats(t).filter(s=>s.m
   if(multi){const lx=W-Rr-40-i*150;s+=`<line x1="${lx}" x2="${lx+24}" y1="${H-14}" y2="${H-14}" stroke="${c}" stroke-width="3"/><text x="${lx-6}" y="${H-9}" text-anchor="end" font-size="13" ${F} direction="rtl">${esc(tname(i))}</text>`}});
  return s+'</svg>'}
 function draw(){$('chart').innerHTML=svg()||'<p style="color:var(--mut);font-size:14px">הגרף יופיע כאן אחרי שממלאים את הטבלה.</p>'}
-function tsvProc(){const out=[];for(let t=0;t<NT();t++){const st=stats(t);if(!st.some(s=>s.v.length))continue;const du=S.dvu?` (${S.dvu})`:'';
- out.push((S.tt||'טבלה 1')+(NT()>1?' · '+tname(t):''));out.push([`${S.iv||''}${S.ivu?` (${S.ivu})`:''}`,'ממוצע '+(S.ms||'')+du,'סטיית תקן'+du,'אחוז סטיית תקן (%)'].join('\t'));
- st.forEach(s=>out.push([s.l,f2(s.m),f2(s.s),cv(s.m,s.s)].join('\t')));out.push('התוצאות הגולמיות מופיעות בנספח 1.');out.push('')}return out.join('\n')}
-function tsv(){const out=[];for(let t=0;t<NT();t++){const st=stats(t);if(!st.some(s=>s.v.length))continue;
- out.push('נספח 1: '+((S.tt||'').replace(/^טבלה\s*\d*\s*:?\s*/,'')||'תוצאות גולמיות')+(NT()>1?' · '+tname(t):''));const du=S.dvu?` (${S.dvu})`:'';out.push(['',(S.ms||'')+du].join('\t'));
- const h=[`${S.iv||''}${S.ivu?` (${S.ivu})`:''}`];for(let i=1;i<=R();i++)h.push('חזרה '+i);out.push(h.join('\t'));
- st.forEach(s=>{const r=[s.l];for(let i=0;i<R();i++)r.push(cell(s.l,t,i)??'');out.push(r.join('\t'))});out.push('')}return out.join('\n')}
+// ---- טבלאות להעתקה לגוגל דוקס (HTML אמיתי + טקסט עם טאבים כגיבוי) ----
+const ttl=()=>(S.tt||'').trim()||'טבלה 1: השפעת ... על ...';
+const rawTtl=t=>'נספח 1: '+(((S.tt||'').replace(/^טבלה\s*\d*\s*:?\s*/,'')).trim()||'תוצאות גולמיות')+(NT()>1?' · '+tname(t):'');
+const procTtl=t=>ttl()+(NT()>1?' · '+tname(t):'');
+const ivH=()=>`${S.iv||'המשתנה הבלתי תלוי'}${S.ivu?` (${S.ivu})`:''}`,duT=()=>S.dvu?` (${S.dvu})`:'';
+const used=()=>Array.from({length:NT()},(_,t)=>t).filter(t=>stats(t).some(s=>s.v.length));
+// עיצוב פנימי (inline) כדי שגוגל דוקס ווורד ישמרו גבולות, הדגשה וכיוון מימין לשמאל
+const TB='border-collapse:collapse;direction:rtl;font-family:Arial,sans-serif;font-size:11pt',
+ TD='border:1px solid #000000;padding:3pt 6pt;text-align:center;direction:rtl',
+ TH=TD+';font-weight:bold;background-color:#EEF4F0';
+const P='direction:rtl;text-align:right;font-family:Arial,sans-serif;font-size:11pt;margin:0 0 4pt 0';
+const tdh=(t,x)=>`<th style="${TH}"${x||''}>${t}</th>`,tdd=t=>`<td style="${TD}">${t}</td>`;
+function docProc(){return used().map(t=>{let h=`<p dir="rtl" style="${P};font-weight:bold">${it(procTtl(t))}</p><table dir="rtl" style="${TB}"><tr>${tdh(esc(ivH()))}${tdh('ממוצע '+esc(S.ms||'')+esc(duT()))}${tdh('סטיית תקן'+esc(duT()))}${tdh('אחוז סטיית תקן (%)')}</tr>`;
+ stats(t).forEach(s=>{h+=`<tr>${tdd(esc(s.l))}${tdd(f2(s.m))}${tdd(f2(s.s))}${tdd(cv(s.m,s.s))}</tr>`});
+ return h+`</table><p dir="rtl" style="${P}">התוצאות הגולמיות מופיעות בנספח 1.</p>`}).join('<p dir="rtl" style="'+P+'">&nbsp;</p>')}
+function docRaw(){return used().map(t=>{let h=`<p dir="rtl" style="${P};font-weight:bold">${it(rawTtl(t))}</p><table dir="rtl" style="${TB}"><tr>${tdh(esc(ivH()),' rowspan="2"')}${tdh(esc(S.ms||'דרך המדידה')+esc(duT()),` colspan="${R()}"`)}${tdh('ממוצע'+esc(duT()),' rowspan="2"')}${tdh('סטיית תקן'+esc(duT()),' rowspan="2"')}${tdh('אחוז סטיית תקן (%)',' rowspan="2"')}</tr><tr>`;
+ for(let i=1;i<=R();i++)h+=tdh('חזרה '+i);h+='</tr>';
+ stats(t).forEach(s=>{h+='<tr>'+tdd(esc(s.l));for(let i=0;i<R();i++)h+=tdd(esc(cell(s.l,t,i)??''));h+=tdd(f2(s.m))+tdd(f2(s.s))+tdd(cv(s.m,s.s))+'</tr>'});
+ return h+'</table>'}).join('<p dir="rtl" style="'+P+'">&nbsp;</p>')}
+function tsvProc(){const out=[];used().forEach(t=>{out.push(procTtl(t));out.push([ivH(),'ממוצע '+(S.ms||'')+duT(),'סטיית תקן'+duT(),'אחוז סטיית תקן (%)'].join('\t'));
+ stats(t).forEach(s=>out.push([s.l,f2(s.m),f2(s.s),cv(s.m,s.s)].join('\t')));out.push('התוצאות הגולמיות מופיעות בנספח 1.','')});return out.join('\n')}
+function tsv(){const out=[];used().forEach(t=>{out.push(rawTtl(t));out.push(['',(S.ms||'')+duT()].join('\t'));
+ const h=[ivH()];for(let i=1;i<=R();i++)h.push('חזרה '+i);h.push('ממוצע'+duT(),'סטיית תקן'+duT(),'אחוז סטיית תקן (%)');out.push(h.join('\t'));
+ stats(t).forEach(s=>{const r=[s.l];for(let i=0;i<R();i++)r.push(cell(s.l,t,i)??'');r.push(f2(s.m),f2(s.s),cv(s.m,s.s));out.push(r.join('\t'))});out.push('')});return out.join('\n')}
+const wrapDoc=b=>`<meta charset="utf-8"><div dir="rtl" style="direction:rtl;text-align:right">${b}</div>`;
 const msg=(ok,t)=>{$('fb').className='fb '+(ok?'ok':'no');$('fb').textContent=(ok?'✓ ':'✗ ')+t};
-$('copy').onclick=async()=>{const t=tsv();if(!t)return msg(0,'הטבלה עדיין ריקה.');try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}msg(1,'הטבלה הגולמית הועתקה. מדביקים אותה בפרק הנספחים בקובץ "שלד ביוחקר".')};
-$('copyp').onclick=async()=>{const t=tsvProc();if(!t)return msg(0,'הטבלה עדיין ריקה.');try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}msg(1,'הטבלה המעובדת הועתקה. מדביקים אותה בפרק התוצאות בקובץ "שלד ביוחקר".')};
-$('png').onclick=()=>{const v=svg();if(!v)return msg(0,'קודם ממלאים את הטבלה.');const img=new Image(),c=document.createElement('canvas');c.width=1520;c.height=860;
- img.onload=()=>{const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);const a=document.createElement('a');a.download='גרף.png';a.href=c.toDataURL('image/png');a.click()};
- img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(v.replace('width="100%"','width="760" height="430"'))};
-$('pdf').onclick=()=>{const tb=[];for(let t=0;t<NT();t++){if(stats(t).some(s=>s.v.length)){T=t;build();tb.push({p:procHTML(t),r:$('raw').innerHTML.replace(/<input[^>]*value="([^"]*)"[^>]*>/g,'$1')})}}
- $('prod').style.display='flex';$('prod').innerHTML=`<h3>פרק התוצאות · ${esc(G.students)}</h3><p><b>שאלת החקר:</b> ${esc(S.rq||'')}</p><p><b>המשתנה הבלתי תלוי:</b> ${esc(S.iv||'')} (${esc(S.ivu||'')}). <b>המשתנה התלוי:</b> ${esc(S.dv||'')} ${S.org?'<i dir="ltr">'+esc(S.org)+'</i>':''}. <b>דרך המדידה:</b> ${esc(S.ms||'')} (${esc(S.dvu||'')}).</p>${tb.map(x=>'<div class="tw">'+x.p+'</div>').join('')}<div style="max-width:640px">${svg()}</div><p><b>תיאור הגרף:</b> ${esc(S.desc||'').replace(/\n/g,'<br>')}</p><h3>נספחים</h3>${tb.map(x=>'<div class="tw">'+x.r+'</div>').join('')}`;
- print();$('prod').style.display='none'};
+// דרך גיבוי להעתקה: אירוע copy עם HTML (עובד גם כשממשק הלוח החדש חסום)
+function copyEvt(html,text){let ok=false;const h=e=>{e.clipboardData.setData('text/html',html);e.clipboardData.setData('text/plain',text);e.preventDefault();ok=true};
+ document.addEventListener('copy',h);try{document.execCommand('copy')}catch(e){}document.removeEventListener('copy',h);return ok}
+async function copyRich(html,text){html=wrapDoc(html);
+ if(navigator.clipboard&&window.ClipboardItem){try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})]);return true}catch(e){}}
+ if(copyEvt(html,text))return true;
+ try{await navigator.clipboard.writeText(text);return true}catch(e){}return false}
+$('copyp').onclick=async()=>{if(!used().length)return msg(0,'הטבלה עדיין ריקה: קודם ממלאים את הטבלה הגולמית בשלב 2.');
+ msg(await copyRich(docProc(),tsvProc()),'הטבלה המעובדת הועתקה! עוברים לפרק התוצאות בקובץ "שלד ביוחקר" ומדביקים (Ctrl+V).')};
+$('copy').onclick=async()=>{if(!used().length)return msg(0,'הטבלה עדיין ריקה: קודם ממלאים את הטבלה הגולמית בשלב 2.');
+ msg(await copyRich(docRaw(),tsv()),'הטבלה הגולמית הועתקה! עוברים לפרק הנספחים בקובץ "שלד ביוחקר" ומדביקים (Ctrl+V).')};
+// הגרף כתמונה
+function pngBlob(){return new Promise((res,rej)=>{const v=svg();if(!v)return rej(new Error('empty'));const img=new Image(),c=document.createElement('canvas');c.width=1520;c.height=860;
+ img.onload=()=>{const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/png')};img.onerror=rej;
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(v.replace('width="100%"','width="760" height="430"'))})}
+function showImg(b){const u=URL.createObjectURL(b),g=$('gimg');g.style.display='block';g.innerHTML=`<p><b>אם ההדבקה לא עובדת:</b> לוחצים על הגרף כאן למטה בכפתור הימני של העכבר ← "העתקת תמונה" (בטאבלט ובטלפון: לחיצה ארוכה ← "העתק"), ומדביקים בשלד.</p><img alt="הגרף" src="${u}">`}
+$('copyg').onclick=async()=>{if(!svg())return msg(0,'הגרף עדיין ריק: קודם ממלאים את הטבלה.');const pb=pngBlob();let ok=false;
+ if(navigator.clipboard&&window.ClipboardItem){try{await navigator.clipboard.write([new ClipboardItem({'image/png':pb})]);ok=true}catch(e){}}
+ try{showImg(await pb)}catch(e){}
+ ok?msg(1,'הגרף הועתק כתמונה! עוברים לפרק התוצאות בקובץ "שלד ביוחקר" ומדביקים מתחת לטבלה (Ctrl+V).'):msg(0,'הדפדפן הזה לא נתן להעתיק את התמונה ישירות. העתיקו את הגרף מהתמונה שמופיעה למטה.')};
+$('png').onclick=async()=>{if(!svg())return msg(0,'קודם ממלאים את הטבלה.');try{const b=await pngBlob(),a=document.createElement('a');a.download='גרף.png';a.href=URL.createObjectURL(b);document.body.appendChild(a);a.click();a.remove();showImg(b)}catch(e){msg(0,'ההורדה לא הצליחה.')}};
+// PDF: האזור להדפסה נבנה מהנתונים השמורים, גם כשמדפיסים מתפריט הדפדפן
+function renderProd(){const tb=used();const sty=h=>h.replace(/ style="[^"]*"/g,'');
+ $('prod').innerHTML=`<h3>פרק התוצאות · ${esc(G.students)}</h3><p><b>שאלת החקר:</b> ${esc(S.rq||'')}</p><p><b>המשתנה הבלתי תלוי:</b> ${esc(S.iv||'')} (${esc(S.ivu||'')}). <b>המשתנה התלוי:</b> ${esc(S.dv||'')} ${S.org?'<i dir="ltr">'+esc(S.org)+'</i>':''}. <b>דרך המדידה:</b> ${esc(S.ms||'')} (${esc(S.dvu||'')}).</p>`
+ +(tb.length?`<div class="tw">${sty(docProc())}</div>`:'<p>הטבלה עדיין ריקה.</p>')+`<div style="max-width:640px">${svg()}</div><p><b>תיאור הגרף:</b> ${esc(S.desc||'').replace(/\n/g,'<br>')}</p>`
+ +(tb.length?`<h3>נספחים</h3><div class="tw">${sty(docRaw())}</div>`:'')}
+window.addEventListener('beforeprint',renderProd);
+$('pdf').onclick=()=>{renderProd();msg(1,'נפתח חלון ההדפסה: בוחרים "שמירה כ-PDF". אם החלון לא נפתח, לוחצים Ctrl+P.');setTimeout(()=>{try{window.print()}catch(e){}},50)};
+// גיבוי ושחזור
+const B64=s=>btoa(unescape(encodeURIComponent(s))),U64=s=>decodeURIComponent(escape(atob(s)));
+const PFX='ביוחקר-גיבוי:';
+$('bk').onclick=async()=>{const code=PFX+(code0||'free')+':'+B64(JSON.stringify(S));let ok=false;
+ try{await navigator.clipboard.writeText(code);ok=true}catch(e){ok=copyEvt(esc(code),code)}
+ const f=$('rsf');f.className='fb '+(ok?'ok':'no');f.textContent=ok?'✓ קוד הגיבוי הועתק. מדביקים אותו בסוף קובץ "שלד ביוחקר".':'✗ ההעתקה נחסמה. מסמנים את הקוד בתיבה למטה ומעתיקים ידנית.';
+ if(!ok){$('rs').value=code;$('rs').closest('details').open=true;$('rs').select()}};
+let prev=null,armed=0;
+$('rsb').onclick=()=>{const f=$('rsf'),v=$('rs').value.trim();let o;
+ try{const m=v.match(/ביוחקר-גיבוי:([^:\s]*):([A-Za-z0-9+/=\s]+)/);if(!m)throw 0;o=JSON.parse(U64(m[2].replace(/\s/g,'')));if(!o||typeof o!=='object'||!o.data)throw 0;
+  if(m[1]&&code0&&m[1]!==code0&&armed!==2){armed=2;f.className='fb no';f.textContent='⚠️ הקוד הזה שייך לקבוצה אחרת. לחיצה נוספת על "שחזור" תטען אותו בכל זאת.';return}}
+ catch(e){f.className='fb no';f.textContent='✗ זה לא נראה כמו קוד גיבוי. מעתיקים את כל השורה שמתחילה ב"ביוחקר-גיבוי".';return}
+ const has=Object.keys(S.data||{}).length||S.rq||S.iv;
+ if(has&&!armed){armed=1;f.className='fb no';f.textContent='⚠️ יש כבר נתונים בדף הזה. לחיצה נוספת על "שחזור" תחליף אותם (ואפשר לבטל אחר כך).';return}
+ armed=0;prev=JSON.stringify(S);S=o;S.tn=S.tn||[];S.lev=S.lev||[];save();try{localStorage.setItem(KEY+'-prev',prev)}catch(e){}
+ refill();f.className='fb ok';f.textContent='✓ הנתונים שוחזרו.';$('undo').style.display=''};
+$('undo').onclick=()=>{if(!prev)return;S=JSON.parse(prev);prev=null;save();refill();$('undo').style.display='none';$('rsf').className='fb ok';$('rsf').textContent='↩️ השחזור בוטל.'};
+function refill(){FIELDS.forEach(id=>{$(id).value=S[id]??''});T=0;$('tw').style.display=S.built?'flex':'none';build();draw();orgCheck();titleCheck()}
+showSaved(LS);
 if(!S.reps&&G.reps){} build();draw();orgCheck();titleCheck();
 })();
