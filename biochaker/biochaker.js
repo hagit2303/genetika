@@ -74,7 +74,15 @@ app.innerHTML=`<span class="note">ביוחקר · פרק התוצאות</span>
 <div class="write">מחלקים את הגרף למגמות: "בטווח ... עד ... (ציר X) יש מגמת עלייה / ירידה / יציבות, מ-... עד ... (ציר Y, עם יחידות)". מתייחסים לשני הצירים. לא מתארים נקודה-נקודה, ולא מסבירים: הסבר שייך לדיון.</div>
 <textarea id="desc" style="min-height:140px"></textarea></div>
 <div class="c" id="prodc"><div class="step"><b>✓</b><h2>מעתיקים לקובץ "שלד ביוחקר"</h2></div>
-<div class="tip">לוחצים על כפתור, עוברים לקובץ "שלד ביוחקר" בגוגל דוקס, עומדים במקום הנכון ומדביקים (Ctrl+V, ובטאבלט: לחיצה ארוכה ← הדבקה). הטבלה נכנסת כטבלה אמיתית, והגרף כתמונה.</div>
+<div class="tip"><b>👣 איך מעבירים לשלד, שלב אחרי שלב:</b>
+<ol style="padding-inline-start:22px;margin-top:6px;line-height:1.8">
+<li>ממלאים כאן את שלבים 1 עד 4.</li>
+<li>לוחצים על <b>"העתק את הטבלה לפרק התוצאות"</b> ומחכים להודעה הירוקה ✓.</li>
+<li>פותחים את קובץ <b>"שלד ביוחקר"</b> של הקבוצה, לוחצים בפרק התוצאות במקום שבו הטבלה צריכה להיות, ומדביקים: <b>Ctrl+V</b> (במק: Cmd+V, בטאבלט ובטלפון: לחיצה ארוכה ← הדבקה).</li>
+<li>חוזרים לכאן, לוחצים על <b>"העתק את הגרף לפרק התוצאות"</b>, ומדביקים בשלד מתחת לטבלה.</li>
+<li>חוזרים לכאן, לוחצים על <b>"העתק את הטבלה הגולמית לנספח"</b>, ומדביקים בפרק הנספחים.</li>
+<li>בסוף: לוחצים למטה על <b>"העתקת קוד גיבוי"</b> ומדביקים בשורה האחרונה של השלד.</li></ol>
+<p style="margin-top:6px">⚠️ <b>לא מסמנים את הטבלה במסך ומעתיקים בעכבר</b>: ככה היא נכנסת לשלד ריקה. מעתיקים רק בכפתורים.</p></div>
 <div class="cpy">
 <button class="btn p big" id="copyp">📋 העתק את הטבלה לפרק התוצאות<small>הטבלה המעובדת: ממוצע, סטיית תקן, אחוז סטיית תקן</small></button>
 <button class="btn p big" id="copy">📎 העתק את הטבלה הגולמית לנספח<small>כל החזרות, וגם ממוצע, סטיית תקן ואחוז סטיית תקן</small></button>
@@ -151,17 +159,19 @@ const ivH=()=>`${S.iv||'המשתנה הבלתי תלוי'}${S.ivu?` (${S.ivu})`:
 const used=()=>Array.from({length:NT()},(_,t)=>t).filter(t=>stats(t).some(s=>s.v.length));
 // עיצוב פנימי (inline) כדי שגוגל דוקס ווורד ישמרו גבולות, הדגשה וכיוון מימין לשמאל
 const TB='border-collapse:collapse;direction:rtl;font-family:Arial,sans-serif;font-size:11pt',
- TD='border:1px solid #000000;padding:3pt 6pt;text-align:center;direction:rtl',
+ TD='border:1px solid #000000;padding:2pt 3pt;text-align:center;direction:rtl',
  TH=TD+';font-weight:bold;background-color:#EEF4F0';
 const P='direction:rtl;text-align:right;font-family:Arial,sans-serif;font-size:11pt;margin:0 0 4pt 0';
 const tdh=(t,x)=>`<th style="${TH}"${x||''}>${t}</th>`,tdd=t=>`<td style="${TD}">${t}</td>`;
+// בטבלה הגולמית יש הרבה עמודות: רוחב מחושב כדי שתיכנס לעמוד, וגופן קטן יותר
+const RW=()=>{const n=R(),iv=64,st=44,rep=Math.max(20,Math.floor((468-iv-3*st)/Math.max(n,1)));return{iv,st,rep,fs:n>8?8:n>5?9:10}};
 function docProc(){return used().map(t=>{let h=`<p dir="rtl" style="${P};font-weight:bold">${it(procTtl(t))}</p><table dir="rtl" style="${TB}"><tr>${tdh(esc(ivH()))}${tdh('ממוצע '+esc(S.ms||'')+esc(duT()))}${tdh('סטיית תקן'+esc(duT()))}${tdh('אחוז סטיית תקן (%)')}</tr>`;
  stats(t).forEach(s=>{h+=`<tr>${tdd(esc(s.l))}${tdd(f2(s.m))}${tdd(f2(s.s))}${tdd(cv(s.m,s.s))}</tr>`});
  return h+`</table><p dir="rtl" style="${P}">התוצאות הגולמיות מופיעות בנספח 1.</p>`}).join('<p dir="rtl" style="'+P+'">&nbsp;</p>')}
-function docRaw(){return used().map(t=>{let h=`<p dir="rtl" style="${P};font-weight:bold">${it(rawTtl(t))}</p><table dir="rtl" style="${TB}"><tr>${tdh(esc(ivH()),' rowspan="2"')}${tdh(esc(S.ms||'דרך המדידה')+esc(duT()),` colspan="${R()}"`)}${tdh('ממוצע'+esc(duT()),' rowspan="2"')}${tdh('סטיית תקן'+esc(duT()),' rowspan="2"')}${tdh('אחוז סטיית תקן (%)',' rowspan="2"')}</tr><tr>`;
- for(let i=1;i<=R();i++)h+=tdh('חזרה '+i);h+='</tr>';
- stats(t).forEach(s=>{h+='<tr>'+tdd(esc(s.l));for(let i=0;i<R();i++)h+=tdd(esc(cell(s.l,t,i)??''));h+=tdd(f2(s.m))+tdd(f2(s.s))+tdd(cv(s.m,s.s))+'</tr>'});
- return h+'</table>'}).join('<p dir="rtl" style="'+P+'">&nbsp;</p>')}
+function docRaw(){const W=RW();return used().map(t=>{let h=`<p dir="rtl" style="${P};font-weight:bold">${it(rawTtl(t))}</p><table dir="rtl" style="${TB};font-size:${W.fs}pt"><colgroup><col style="width:${W.iv}pt">${('<col style="width:'+W.rep+'pt">').repeat(R())}${('<col style="width:'+W.st+'pt">').repeat(3)}</colgroup><tr>${tdh('')}${tdh(esc(S.ms||'דרך המדידה')+esc(duT()),` colspan="${R()}"`)}${tdh('')}${tdh('')}${tdh('')}</tr><tr>${tdh(esc(ivH()))}`;
+ for(let i=1;i<=R();i++)h+=tdh('חזרה '+i);h+=tdh('ממוצע'+esc(duT()))+tdh('סטיית תקן'+esc(duT()))+tdh('אחוז סטיית תקן (%)')+'</tr>';
+ const td2=x=>`<td style="${TD};font-size:${W.fs}pt">${x}</td>`;stats(t).forEach(s=>{h+='<tr>'+td2(esc(s.l));for(let i=0;i<R();i++)h+=td2(esc(cell(s.l,t,i)??''));h+=td2(f2(s.m))+td2(f2(s.s))+td2(cv(s.m,s.s))+'</tr>'});
+ return h.split('background-color:#EEF4F0').join('background-color:#EEF4F0;font-size:'+W.fs+'pt')+'</table>'}).join('<p dir="rtl" style="'+P+'">&nbsp;</p>')}
 function tsvProc(){const out=[];used().forEach(t=>{out.push(procTtl(t));out.push([ivH(),'ממוצע '+(S.ms||'')+duT(),'סטיית תקן'+duT(),'אחוז סטיית תקן (%)'].join('\t'));
  stats(t).forEach(s=>out.push([s.l,f2(s.m),f2(s.s),cv(s.m,s.s)].join('\t')));out.push('התוצאות הגולמיות מופיעות בנספח 1.','')});return out.join('\n')}
 function tsv(){const out=[];used().forEach(t=>{out.push(rawTtl(t));out.push(['',(S.ms||'')+duT()].join('\t'));
@@ -177,9 +187,9 @@ async function copyRich(html,text){html=wrapDoc(html);
  if(copyEvt(html,text))return true;
  try{await navigator.clipboard.writeText(text);return true}catch(e){}return false}
 $('copyp').onclick=async()=>{if(!used().length)return msg(0,'הטבלה עדיין ריקה: קודם ממלאים את הטבלה הגולמית בשלב 2.');
- msg(await copyRich(docProc(),tsvProc()),'הטבלה המעובדת הועתקה! עוברים לפרק התוצאות בקובץ "שלד ביוחקר" ומדביקים (Ctrl+V).')};
+ msg(await copyRich(docProc(),tsvProc()),'הטבלה המעובדת הועתקה! עוברים לפרק התוצאות בקובץ "שלד ביוחקר" ומדביקים (Ctrl+V, במק: Cmd+V).')};
 $('copy').onclick=async()=>{if(!used().length)return msg(0,'הטבלה עדיין ריקה: קודם ממלאים את הטבלה הגולמית בשלב 2.');
- msg(await copyRich(docRaw(),tsv()),'הטבלה הגולמית הועתקה! עוברים לפרק הנספחים בקובץ "שלד ביוחקר" ומדביקים (Ctrl+V).')};
+ msg(await copyRich(docRaw(),tsv()),'הטבלה הגולמית הועתקה! עוברים לפרק הנספחים בקובץ "שלד ביוחקר" ומדביקים (Ctrl+V, במק: Cmd+V).')};
 // הגרף כתמונה
 function pngBlob(){return new Promise((res,rej)=>{const v=svg();if(!v)return rej(new Error('empty'));const img=new Image(),c=document.createElement('canvas');c.width=1520;c.height=860;
  img.onload=()=>{const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/png')};img.onerror=rej;
