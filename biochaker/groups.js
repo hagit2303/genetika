@@ -1,10 +1,10 @@
 // קישור אחד לכל קבוצה: ?s=g1 ... g7 (לפי "הזמנת חומרים ללבורנטים - ביוחקר יב", 13.12.2026)
 const GROUPS={
- g1:{name:'שמרים וגלוקוז',students:'ליהי וליאם',levels:[0,0.5,1,1.5,2,5],reps:3,times:1},
- g2:{name:'שום וקפאין',students:'מאיה ה. ומיה ר.',levels:[0,25,50,75,90,100],reps:9,times:3},
- g3:{name:'מיץ לימון וחיידקים',students:'מאיה נ. ואורי',levels:[0,10,20,30,40],reps:12,times:1},
- g4:{name:'מי חמצן וחיידקים',students:'מיקה, שובל ולורן',levels:[0,20,40,60,80,100],reps:9,times:1},
- g5:{name:'תמצית שום וחיידקים',students:'גיא, רועי ובן',levels:[0,25,50,75,100],reps:12,times:1},
- g6:{name:'סולפה וחיידקים',students:'אדם ואייל',levels:[0,12.5,25,50,75,100],reps:9,times:1},
- g7:{name:'שמן עץ התה וחיידקים',students:'אליזבת ועומר',levels:[0,0.5,1,2.5,5,10],reps:12,times:1}
+ g1:{name:'שמרים וגלוקוז',students:'ליהי וליאם',reps:3,times:1},
+ g2:{name:'שום וקפאין',students:'מאיה ה. ומיה ר.',reps:9,times:3},
+ g3:{name:'מיץ לימון וחיידקים',students:'מאיה נ. ואורי',reps:12,times:1},
+ g4:{name:'מי חמצן וחיידקים',students:'מיקה, שובל ולורן',reps:9,times:1},
+ g5:{name:'תמצית שום וחיידקים',students:'גיא, רועי ובן',reps:12,times:1},
+ g6:{name:'סולפה וחיידקים',students:'אדם ואייל',reps:9,times:1},
+ g7:{name:'שמן עץ התה וחיידקים',students:'אליזבת ועומר',reps:12,times:1}
 };

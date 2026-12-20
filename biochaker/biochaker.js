@@ -2,7 +2,7 @@
 const code=new URLSearchParams(location.search).get('s')||'';
 const G=GROUPS[code]||{name:'',students:'',levels:[],reps:3,times:1};
 const app=document.getElementById('app'),KEY='biochaker-app-'+(code||'free');
-let S=JSON.parse(localStorage.getItem(KEY)||'null')||{lev:G.levels.map(String),reps:'',times:String(G.times),tn:[],data:{}};
+let S=JSON.parse(localStorage.getItem(KEY)||'null')||{lev:[],reps:'',times:String(G.times),tn:[],data:{}};
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S)),$=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=v=>v===''||v==null||isNaN(+v)?null:+v,mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
@@ -21,7 +21,7 @@ app.innerHTML=`<span class="note">ביוחקר · פרק התוצאות</span>
 <div class="two"><label>דרך המדידה (מה מדדתם בפועל)${inp('ms','למשל: קוטר הילת העיכוב')}</label><label>יחידות המדידה${inp('dvu','מ״מ או ס״מ')}</label></div></div>
 <div class="c"><div class="step"><b>2</b><h2>הטבלה</h2></div>
 <div class="write">כמה חזרות יש לכל טיפול? (למשל: 3 צלחות × 4 דיסקיות = 12 חזרות.) <b>בכותרת</b>: "השפעת [המשתנה הבלתי תלוי] על [המשתנה התלוי]". <b>בתוך הטבלה</b>, מעל החזרות: דרך המדידה ויחידות (נכנס לבד משלב 1).</div>
-<div class="three"><label>מספר חזרות לכל טיפול${inp('reps')}</label><label>כמה פעמים מדדתם? (זמני מדידה)${inp('times','1')}</label><label>&nbsp;<button class="btn p" id="mk">בניית הטבלה</button></label></div>
+<div class="three"><label>כמה טיפולים? (כולל הבקרה)${inp('ntr')}</label><label>מספר חזרות לכל טיפול${inp('reps')}</label><label>כמה פעמים מדדתם? (זמני מדידה)${inp('times','1')}</label></div><button class="btn p" id="mk">בניית הטבלה</button>
 <label>כותרת הטבלה${inp('tt','טבלה 1: השפעת ... על ...')}</label><div class="fb" id="ftt"></div>
 <div id="tw" style="display:none;flex-direction:column;gap:10px"><div class="tabs" id="tabs"></div><div class="tw" id="raw"></div>
 <div class="row"><button class="btn" id="add">+ הוספת טיפול</button><span style="font-size:14px;color:var(--mut)">העמודות האפורות מחושבות לבד.</span></div>
@@ -39,7 +39,7 @@ app.innerHTML=`<span class="note">ביוחקר · פרק התוצאות</span>
 <div class="fb" id="fb"></div>
 <div class="tip">בגיליון, בלשונית "📝 הניסוי שלנו": לוחצים על התא A10 ומדביקים את הטבלה (Ctrl+V). את הגרף: הוספה ← תמונה ← תמונה מעל התאים. את הטקסטים מעתיקים לתאים שלהם.</div>
 <div class="prod" id="prod" style="display:none"></div></div>`;
-['rq','iv','ivu','dv','org','ms','dvu','reps','times','tt','gt','gx','gy','desc'].forEach(id=>{const e=$(id);if(S[id]!=null)e.value=S[id];e.oninput=()=>{S[id]=e.value;save();if(['iv','ivu','dvu','tt','org','ms'].includes(id))head();if(id==='org')orgCheck();titleCheck();draw()}});
+['rq','iv','ivu','dv','org','ms','dvu','ntr','reps','times','tt','gt','gx','gy','desc'].forEach(id=>{const e=$(id);if(S[id]!=null)e.value=S[id];e.oninput=()=>{S[id]=e.value;save();if(['iv','ivu','dvu','tt','org','ms'].includes(id))head();if(id==='org')orgCheck();titleCheck();draw()}});
 function titleCheck(){[['tt','ftt'],['gt','fgt']].forEach(([k,f])=>{const t=(S[k]||'').trim(),e=$(f);if(!t){e.className='fb';e.textContent='';return}const m=[];
  if(!t.includes('השפעת'))m.push('מתחילים ב"השפעת".');
  if(S.dv&&!t.includes(S.dv.trim()))m.push(`בכותרת צריך להופיע המשתנה התלוי: "${S.dv.trim()}".`);
@@ -53,7 +53,7 @@ let T=0;const R=()=>num(S.reps)||0,NT=()=>Math.max(1,num(S.times)||1);
 const cell=(l,t,i)=>(((S.data[t]||{})[l])||[])[i],vals=(l,t)=>{const a=[];for(let i=0;i<R();i++){const v=num(cell(l,t,i));if(v!=null)a.push(v)}return a};
 const stats=t=>S.lev.filter(l=>num(l)!=null).map(l=>{const v=vals(l,t),m=v.length?mean(v):null,s=sd(v);return{x:+l,l,v,m,s}}).sort((a,b)=>a.x-b.x);
 const tname=t=>(S.tn[t]||`זמן ${t+1}`);
-$('mk').onclick=()=>{if(!R()){$('reps').focus();return}S.built=1;save();build()};
+$('mk').onclick=()=>{if(!num(S.ntr)){$('ntr').focus();return}if(!R()){$('reps').focus();return}while(S.lev.length<num(S.ntr))S.lev.push('');S.built=1;save();build()};
 function head(){const r=$('raw').querySelector('tr');if(!r)return;build()}
 function build(){if(!S.built||!R())return;$('tw').style.display='flex';if(T>=NT())T=0;
  $('tabs').innerHTML=NT()>1?Array.from({length:NT()},(_,t)=>`<button data-t="${t}" class="${t===T?'sel':''}">${esc(tname(t))}</button>`).join('')+`<input id="tname" style="width:150px" placeholder="שם הזמן (למשל: 24 שעות)" value="${esc(S.tn[T]||'')}">`:'';
@@ -62,10 +62,10 @@ function build(){if(!S.built||!R())return;$('tw').style.display='flex';if(T>=NT(
  const du=S.dvu?` (${esc(S.dvu)})`:'';
  let h=`<table><caption>${it(S.tt||'טבלה 1')}${NT()>1?' · '+esc(tname(T)):''}</caption><tr><th rowspan=2>${esc(S.iv||'המשתנה הבלתי תלוי')}${S.ivu?` (${esc(S.ivu)})`:''}</th><th colspan=${R()}>${esc(S.ms||'דרך המדידה')}${du}</th><th rowspan=2>ממוצע${du}</th><th rowspan=2>סטיית תקן${du}</th><th rowspan=2>אחוז סטיית תקן (%)</th></tr><tr>`;
  for(let i=1;i<=R();i++)h+=`<th>חזרה ${i}</th>`;h+='</tr>';
- S.lev.forEach((l,r)=>{h+=`<tr><td><input data-lev="${r}" value="${esc(l)}"></td>`;for(let i=0;i<R();i++)h+=`<td><input data-l="${esc(l)}" data-i="${i}" value="${esc(cell(l,T,i)??'')}"></td>`;h+='<td class="calc"></td><td class="calc"></td><td class="calc"></td></tr>'});
+ S.lev.forEach((l,r)=>{h+=`<tr><td><input data-lev="${r}" placeholder="?" value="${esc(l)}"></td>`;for(let i=0;i<R();i++)h+=`<td><input data-l="${esc(l)}" data-i="${i}" value="${esc(cell(l,T,i)??'')}"></td>`;h+='<td class="calc"></td><td class="calc"></td><td class="calc"></td></tr>'});
  $('raw').innerHTML=h+'</table>';
  $('raw').querySelectorAll('input[data-i]').forEach(e=>e.oninput=()=>{const l=e.dataset.l;S.data[T]=S.data[T]||{};S.data[T][l]=S.data[T][l]||[];S.data[T][l][+e.dataset.i]=e.value;save();calc()});
- $('raw').querySelectorAll('input[data-lev]').forEach(e=>e.onchange=()=>{const r=+e.dataset.lev,o=S.lev[r];S.lev[r]=e.value;Object.values(S.data).forEach(d=>{if(d[o]){d[e.value]=d[o];delete d[o]}});save();build()});
+ $('raw').querySelectorAll('input[data-lev]').forEach(e=>e.oninput=()=>{const r=+e.dataset.lev,o=S.lev[r],n=e.value;if(o===n)return;S.lev[r]=n;Object.values(S.data).forEach(d=>{if(d[o]!=null){d[n]=d[o];delete d[o]}});e.closest('tr').querySelectorAll('input[data-l]').forEach(x=>x.dataset.l=n);save();calc()});
  calc()}
 function calc(){const tr=$('raw').querySelectorAll('tr');S.lev.forEach((l,r)=>{const row=tr[r+2];if(!row)return;const v=vals(l,T),m=v.length?mean(v):null,s=sd(v),c=row.querySelectorAll('td.calc');c[0].textContent=f2(m);c[1].textContent=f2(s);c[2].textContent=cv(m,s)});draw()}
 $('add').onclick=()=>{S.lev.push('');save();build()};
