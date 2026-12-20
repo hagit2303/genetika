@@ -42,3 +42,4 @@ i[dir=ltr]{unicode-bidi:isolate}
 .gimg{border:2px dashed var(--ink);padding:10px;background:#fff}.gimg p{font-size:14px;margin-bottom:8px}.gimg img{max-width:100%;display:block}
 .prod{display:none}
 @media print{#savec{display:none!important}#prodc>*:not(.prod){display:none!important}#prodc .prod{display:flex!important}.prod table{font-size:10px}.tw{overflow:visible}}
+a.btn.big{text-decoration:none;background:#FFF8DB;border-color:var(--ink)}
