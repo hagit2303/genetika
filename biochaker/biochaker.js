@@ -82,6 +82,7 @@ app.innerHTML=`<span class="note">ביוחקר · פרק התוצאות</span>
 <div class="tip"><b>👣 איך מעבירים לשלד, שלב אחרי שלב:</b>
 <ol style="padding-inline-start:22px;margin-top:6px;line-height:1.8">
 <li>ממלאים כאן את שלבים 1 עד 4.</li>
+<li>הכי פשוט: לוחצים על <b>"העתק את כל פרק התוצאות בלחיצה אחת"</b> ומחכים להודעה הירוקה ✓. בשלד, בפרק התוצאות, מסמנים את השורה שמתחילה ב־📋 ומדביקים, ואז ממשיכים לשלב 6 (הטבלה הגולמית). אם ההדבקה לא עובדת, עושים את שלבים 3 עד 5 (כל חלק בנפרד).</li>
 <li>לוחצים על <b>"העתק את הטבלה לפרק התוצאות"</b> ומחכים להודעה הירוקה ✓.</li>
 <li>פותחים את קובץ <b>"שלד ביוחקר"</b> של הקבוצה, ובפרק התוצאות מסמנים את השורה שמתחילה ב־📋 (מתחת לכותרת "תוצאות") ומדביקים במקומה: <b>Ctrl+V</b> (במק: Cmd+V, בטאבלט ובטלפון: לחיצה ארוכה ← הדבקה).</li>
 <li>חוזרים לכאן, לוחצים על <b>"העתק את הגרף לפרק התוצאות"</b>, ובשלד מסמנים את השורה שמתחילה ב־📈 (מתחת לטבלה) ומדביקים במקומה.</li>
@@ -89,6 +90,8 @@ app.innerHTML=`<span class="note">ביוחקר · פרק התוצאות</span>
 <li>בסוף: לוחצים למטה על <b>"העתקת קוד גיבוי"</b> ומדביקים בשורה האחרונה של השלד.</li></ol>
 <p style="margin-top:6px">⚠️ <b>לא מסמנים את הטבלה במסך ומעתיקים בעכבר</b>: ככה היא נכנסת לשלד ריקה. מעתיקים רק בכפתורים.</p></div>
 ${G.cr?`<a class="btn big" id="opensk" target="_blank" rel="noopener" href="https://classroom.google.com/c/MTYyNjQ4ODU3NDkw/a/${G.cr}/details">📄 פתיחת קובץ "שלד ביוחקר" של הקבוצה<small>נפתח בלשונית חדשה, במטלה בקלאסרום: לוחצים שם על הקובץ</small></a>`:''}
+<button class="btn p big" id="copyall" style="width:100%;font-size:19px;background:#C4621F;border-color:#C4621F">✨ העתק את כל פרק התוצאות בלחיצה אחת<small>הטבלה המעובדת, "התוצאות הגולמיות מופיעות בנספח 1", הגרף ותיאור הגרף. מדביקים בפרק התוצאות בשלד (Ctrl+V)</small></button>
+<p style="margin:2px 0;font-size:14px;color:var(--mut)">אם ההדבקה של הכול יחד לא עובדת, מעתיקים כל חלק בנפרד:</p>
 <div class="cpy">
 <button class="btn p big" id="copyp">📋 העתק את הטבלה לפרק התוצאות<small>הטבלה המעובדת: ממוצע, סטיית תקן, אחוז סטיית תקן</small></button>
 <button class="btn p big" id="copy">📎 העתק את הטבלה הגולמית לנספח<small>כל החזרות, וגם ממוצע, סטיית תקן ואחוז סטיית תקן</small></button>
@@ -96,7 +99,7 @@ ${G.cr?`<a class="btn big" id="opensk" target="_blank" rel="noopener" href="http
 </div>
 <div class="fb" id="fb"></div>
 <div id="gimg" class="gimg" style="display:none"></div>
-<div class="row"><button class="btn" id="png">🖼️ הורדת הגרף כתמונה</button><button class="btn" id="pdf">⬇️ שמירה כ-PDF</button></div>
+<div class="row"><button class="btn" id="png">🖼️ הורדת הגרף כתמונה</button><button class="btn p" id="docx">📄 הורדה כקובץ Word</button><button class="btn" id="pdf">⬇️ שמירה כ-PDF</button></div>
 <div class="tip">בקובץ "שלד ביוחקר" של הקבוצה: <b>בפרק התוצאות</b> מדביקים את הטבלה המעובדת, מתחתיה את הגרף ואת תיאור הגרף, ואחריהם תמונה של התוצאות ותיאור שלה מתחתיה. <b>בפרק ט (נספחים), תחת "נספח 1: תוצאות גולמיות"</b> מדביקים את הטבלה הגולמית.</div>
 <div class="prod" id="prod"></div></div>
 <div class="c" id="savec"><div class="step"><b>💾</b><h2>הנתונים שלכם שמורים</h2></div>
@@ -229,6 +232,40 @@ function renderProd(){const tb=used();const sty=h=>h.replace(/ style="[^"]*"/g,'
  +(tb.length?`<h3>נספחים</h3><div class="tw">${sty(docRaw())}</div>`:'')}
 window.addEventListener('beforeprint',renderProd);
 $('pdf').onclick=()=>{renderProd();msg(1,'נפתח חלון ההדפסה: בוחרים "שמירה כ-PDF". אם החלון לא נפתח, לוחצים Ctrl+P.');setTimeout(()=>{try{window.print()}catch(e){}},50)};
+
+// כל פרק התוצאות בהעתקה אחת: טבלה מעובדת + הגרף כתמונה + תיאור הגרף
+const b2u=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+const descHTML=()=>(S.desc||'').trim()?`<p dir="rtl" style="${P}">${esc(S.desc.trim()).replace(/\n/g,'<br>')}</p>`:'';
+$('copyall').onclick=async()=>{if(!used().length)return msg(0,'הטבלה עדיין ריקה: קודם ממלאים את הטבלה הגולמית בשלב 2.');msg(1,'מעתיקים…');
+ const hp=(async()=>{let img='';try{const u=await b2u(await pngBlob());img=`<p dir="rtl" style="${P}"><img src="${u}" width="600" height="339" alt="גרף"></p>`}catch(e){}return docProc()+`<p dir="rtl" style="${P}">&nbsp;</p>`+img+descHTML()})();
+ const t=tsvProc()+'\n'+(S.desc||'');let ok=false;
+ // הלוח מקבל הבטחה מיד, בתוך הלחיצה (נדרש בספארי ובאייפד)
+ if(navigator.clipboard&&window.ClipboardItem){try{await navigator.clipboard.write([new ClipboardItem({'text/html':hp.then(h=>new Blob([wrapDoc(h)],{type:'text/html'})),'text/plain':new Blob([t],{type:'text/plain'})})]);ok=true}catch(e){}}
+ const h=await hp;if(!ok)ok=copyEvt(wrapDoc(h),t);
+ copied(ok,h,'פרק התוצאות הועתק! עוברים לפרק התוצאות בקובץ "שלד ביוחקר", מסמנים את השורה שמתחילה ב־📋 ומדביקים (Ctrl+V, במק: Cmd+V). את הטבלה הגולמית מעתיקים בנפרד לנספח.')};
+// הורדה כקובץ Word: נטען רק בלחיצה
+let DX=null;function loadDocx(){return DX?Promise.resolve(DX):new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='vendor/docx.iife.js?v=1';sc.onload=()=>{DX=window.docx&&window.docx.Packer?window.docx:null;DX?res(DX):rej(new Error('docx'))};sc.onerror=rej;document.head.appendChild(sc)})}
+$('docx').onclick=async()=>{if(!used().length)return msg(0,'הטבלה עדיין ריקה: קודם ממלאים את הטבלה הגולמית בשלב 2.');msg(1,'מכינים את הקובץ…');
+ try{const D=await loadDocx(),{Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,ImageRun,BorderStyle,ShadingType}=D;
+ const org=(S.org||'').trim();
+ const runs=(t,o={})=>{const out=[];const parts=org?String(t).split(org):[String(t)];parts.forEach((x,i)=>{if(x)out.push(new TextRun({text:x,rightToLeft:true,font:'Arial',size:22,...o}));if(i<parts.length-1)out.push(new TextRun({text:org,italics:true,font:'Arial',size:22,...o}))});return out};
+ const para=(t,o={},po={})=>new Paragraph({bidirectional:true,alignment:AlignmentType.RIGHT,spacing:{after:120},children:runs(t,o),...po});
+ const B={style:BorderStyle.SINGLE,size:6,color:'1F4D3A'},BS={top:B,bottom:B,left:B,right:B};
+ const cellP=(t,h)=>new TableCell({borders:BS,shading:h?{type:ShadingType.CLEAR,fill:'EEF4F0',color:'auto'}:undefined,margins:{top:40,bottom:40,left:80,right:80},children:[new Paragraph({bidirectional:true,alignment:AlignmentType.CENTER,children:runs(t,h?{bold:true,size:20}:{size:20})})]});
+ const tbl=rows=>new Table({visuallyRightToLeft:true,width:{size:100,type:WidthType.PERCENTAGE},rows:rows.map((r,i)=>new TableRow({tableHeader:i===0,children:r.map(c=>cellP(c,i===0))}))});
+ const kids=[para('פרק התוצאות',{bold:true,size:32})];
+ used().forEach(t=>{kids.push(para(procTtl(t),{bold:true}));kids.push(tbl([[ivH(),'ממוצע '+(S.ms||'')+duT(),'סטיית תקן'+duT(),'אחוז סטיית תקן (%)'],...stats(t).map(s=>[s.l,f2(s.m),f2(s.s),cv(s.m,s.s)])]));kids.push(para('התוצאות הגולמיות מופיעות בנספח 1.'))});
+ try{const pb=await (await pngBlob()).arrayBuffer();kids.push(new Paragraph({alignment:AlignmentType.CENTER,children:[new ImageRun({type:'png',data:pb,transformation:{width:600,height:339}})]}))}catch(e){}
+ if((S.desc||'').trim()){kids.push(para('תיאור הגרף',{bold:true}));S.desc.trim().split(/\n+/).forEach(l=>kids.push(para(l)))}
+ kids.push(para('תמונה של התוצאות: מוסיפים כאן צילום של הניסוי, ומתחתיו תיאור של מה רואים בו.',{color:'888888'}));
+ kids.push(new Paragraph({pageBreakBefore:true,bidirectional:true,alignment:AlignmentType.RIGHT,children:runs('נספחים',{bold:true,size:32})}));
+ used().forEach(t=>{kids.push(para(rawTtl(t),{bold:true}));const hd=[ivH()];for(let i=1;i<=R();i++)hd.push('חזרה '+i);hd.push('ממוצע'+duT(),'סטיית תקן'+duT(),'אחוז סטיית תקן (%)');
+  kids.push(para((S.ms||'דרך המדידה')+duT()));kids.push(tbl([hd,...stats(t).map(s=>{const r=[s.l];for(let i=0;i<R();i++)r.push(cell(s.l,t,i)??'');r.push(f2(s.m),f2(s.s),cv(s.m,s.s));return r})]));kids.push(para(''))});
+ const doc=new Document({styles:{default:{document:{run:{font:'Arial',rightToLeft:true}}}},sections:[{properties:{page:{margin:{top:1000,bottom:1000,left:1000,right:1000}}},children:kids}]});
+ const blob=await Packer.toBlob(doc),fn='perek-hatotsaot-'+(code0||'biochaker')+'.docx';
+ let done=false;try{const d=window.claude&&await window.claude.use('downloads');if(d){await d.save({filename:fn,data:blob});done=true}}catch(e){if(e&&e.code==='declined')return msg(0,'ההורדה בוטלה.')}
+ if(!done){const a=document.createElement('a');a.download=fn;a.href=URL.createObjectURL(blob);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+ msg(1,'קובץ ה-Word ירד. פותחים אותו (או מעלים לדרייב ופותחים בגוגל דוקס), ומעתיקים לפרק התוצאות ולנספחים בשלד.')}catch(e){console.error(e);msg(0,'לא הצלחנו להכין את קובץ ה-Word. אפשר להשתמש בכפתורי ההעתקה.')}};
 // גיבוי ושחזור
 const B64=s=>btoa(unescape(encodeURIComponent(s))),U64=s=>decodeURIComponent(escape(atob(s)));
 const PFX='ביוחקר-גיבוי:';
