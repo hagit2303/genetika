@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ביוחקר · פרק התוצאות · קישורים לקבוצות</title>
+<link rel="stylesheet" href="biochaker.css?v=20261224c">
+<style>
+.g{display:grid;grid-template-columns:1.2fr 1.4fr 1.6fr auto;gap:8px;align-items:center;margin:6px 0}
+.g input,.g select{font-size:17px;padding:8px;border:1px solid #ccc;border-radius:8px;width:100%;box-sizing:border-box}
+.out{background:#FBF8F1;border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0}
+.out a{word-break:break-all;direction:ltr;display:block;font-size:14px}
+@media(max-width:700px){.g{grid-template-columns:1fr}}
+</style></head><body><div class="w" id="app">
+<span class="note">ביוחקר · פרק התוצאות · למורים</span>
+<h1>קישור לכל קבוצה 🔗</h1>
+<div class="tip">📋 <b>איך זה עובד?</b>
+<ol>
+<li>לכל קבוצה כותבים את שמות התלמידים, את נושא הניסוי, ובוחרים את סוג הניסוי.</li>
+<li>לוחצים <b>"יצירת קישורים"</b>.</li>
+<li>שולחים לכל קבוצה את הקישור שלה (Classroom, וואטסאפ או מייל).</li>
+</ol>
+✅ התלמידים לא צריכים חשבון. הנתונים נשמרים בדפדפן שבו ממלאים.<br>
+📄 בדף של כל קבוצה: טבלה מעובדת (ממוצע, סטיית תקן, % סטיית תקן), גרף עם קווי סטיית תקן, העתקה של כל הפרק בלחיצה אחת, הורדה כקובץ Word וכ-PDF.</div>
+<div id="rows"></div>
+<div class="row"><button class="btn" id="add">➕ עוד קבוצה</button><button class="btn p" id="make">🔗 יצירת קישורים</button></div>
+<div id="res"></div>
+<div class="row" id="allrow" style="display:none"><button class="btn" id="copyall">📋 העתקת כל הקישורים</button><span id="fb" class="fb"></span></div>
+</div>
+<script>
+(function(){
+const KINDS=[['bact','🧫 חיידקים (הילות עיכוב)'],['yeast','🍞 שמרים (טיטרציה)'],['garlic','🧄 שורשי שום (אורך לאורך זמן)']];
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='biochaker-morim',rows=document.getElementById('rows');
+let L;try{L=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(!Array.isArray(L)||!L.length)L=[{n:'',t:'',k:'bact'},{n:'',t:'',k:'bact'},{n:'',t:'',k:'bact'}];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}};
+function draw(){rows.innerHTML=L.map((r,i)=>`<div class="g">
+<select data-i="${i}" data-f="k">${KINDS.map(([v,l])=>`<option value="${v}"${r.k===v?' selected':''}>${l}</option>`).join('')}</select>
+<input data-i="${i}" data-f="n" placeholder="שמות התלמידים בקבוצה ${i+1}" value="${esc(r.n)}">
+<input data-i="${i}" data-f="t" placeholder="נושא הניסוי, למשל: השפעת שום על E. coli" value="${esc(r.t)}">
+<button class="btn" data-del="${i}" title="מחיקת השורה">✖</button></div>`).join('')}
+rows.addEventListener('input',e=>{const d=e.target.dataset;if(d.f){L[+d.i][d.f]=e.target.value;save()}});
+rows.addEventListener('click',e=>{const d=e.target.dataset.del;if(d!=null&&L.length>1){L.splice(+d,1);save();draw()}});
+document.getElementById('add').onclick=()=>{L.push({n:'',t:'',k:L[L.length-1].k});save();draw()};
+const base=location.href.replace(/morim\.html.*$/,'');
+let links=[];
+document.getElementById('make').onclick=()=>{
+ links=L.map((r,i)=>{const q=new URLSearchParams({k:r.k,n:r.n.trim()||('קבוצה '+(i+1)),t:r.t.trim()});return{name:r.n.trim()||('קבוצה '+(i+1)),t:r.t.trim(),url:base+'?'+q.toString()}});
+ document.getElementById('res').innerHTML=links.map(l=>`<div class="out"><b>${esc(l.name)}</b>${l.t?' · '+esc(l.t):''}<a href="${esc(l.url)}" target="_blank">${esc(l.url)}</a></div>`).join('');
+ document.getElementById('allrow').style.display='';
+};
+document.getElementById('copyall').onclick=async()=>{const t=links.map(l=>l.name+(l.t?' · '+l.t:'')+'\n'+l.url).join('\n\n');const fb=document.getElementById('fb');
+ try{await navigator.clipboard.writeText(t);fb.className='fb ok';fb.textContent='✓ הועתק. מדביקים בהודעה לתלמידים.'}catch(e){fb.className='fb no';fb.textContent='ההעתקה נחסמה. מסמנים את הקישורים ומעתיקים ידנית.'}};
+draw();
+})();
+</script></body></html>
