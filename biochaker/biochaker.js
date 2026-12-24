@@ -283,7 +283,6 @@ $('docx').onclick=async()=>{if(!used().length)return msg(0,'הטבלה עדיי�
 
 // יצירת קובץ גוגל דוקס בדרייב של התלמיד (סקריפט "ביוחקר דוקס" בחשבון בית הספר, רץ בשם התלמיד)
 const GDOCS='https://script.google.com/a/macros/hityash.org.il/s/AKfycbztrLexa9H4wXLP457bHIxsO9R5OT1V5g9FUCpw6tW1yKy24C-59tRb-3ocFS3AzHAo/exec';
-if(OPEN&&$('gdoc'))$('gdoc').style.display='none';
 $('gdoc').onclick=async()=>{if(!used().length)return msg(0,'הטבלה עדיין ריקה: קודם ממלאים את הטבלה הגולמית בשלב 2.');
  const w=window.open('','_blank');if(w){try{w.document.write('<p dir="rtl" style="font-family:Arial;font-size:20px;margin:40px">מכינים את קובץ הגוגל דוקס… רגע אחד ⏳</p>')}catch(e){}}
  msg(1,'מכינים את קובץ הגוגל דוקס… הוא ייפתח בלשונית חדשה.');
