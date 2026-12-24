@@ -99,7 +99,7 @@ ${G.cr?`<a class="btn big" id="opensk" target="_blank" rel="noopener" href="http
 </div>
 <div class="fb" id="fb"></div>
 <div id="gimg" class="gimg" style="display:none"></div>
-<div class="row"><button class="btn" id="png">🖼️ הורדת הגרף כתמונה</button><button class="btn p" id="docx">📄 הורדה כקובץ Word</button><button class="btn" id="pdf">⬇️ שמירה כ-PDF</button></div>
+<div class="row"><button class="btn" id="png">🖼️ הורדת הגרף כתמונה</button><button class="btn p" id="gdoc">🟦 יצירת קובץ בגוגל דוקס</button><button class="btn p" id="docx">📄 הורדה כקובץ Word</button><button class="btn" id="pdf">⬇️ שמירה כ-PDF</button></div>
 <div class="tip">בקובץ "שלד ביוחקר" של הקבוצה: <b>בפרק התוצאות</b> מדביקים את הטבלה המעובדת, מתחתיה את הגרף ואת תיאור הגרף, ואחריהם תמונה של התוצאות ותיאור שלה מתחתיה. <b>בפרק ט (נספחים), תחת "נספח 1: תוצאות גולמיות"</b> מדביקים את הטבלה הגולמית.</div>
 <div class="prod" id="prod"></div></div>
 <div class="c" id="savec"><div class="step"><b>💾</b><h2>הנתונים שלכם שמורים</h2></div>
@@ -245,8 +245,7 @@ $('copyall').onclick=async()=>{if(!used().length)return msg(0,'הטבלה עדי
  copied(ok,h,'פרק התוצאות הועתק! עוברים לפרק התוצאות בקובץ "שלד ביוחקר", מסמנים את השורה שמתחילה ב־📋 ומדביקים (Ctrl+V, במק: Cmd+V). את הטבלה הגולמית מעתיקים בנפרד לנספח.')};
 // הורדה כקובץ Word: נטען רק בלחיצה
 let DX=null;function loadDocx(){return DX?Promise.resolve(DX):new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='vendor/docx.iife.js?v=1';sc.onload=()=>{DX=window.docx&&window.docx.Packer?window.docx:null;DX?res(DX):rej(new Error('docx'))};sc.onerror=rej;document.head.appendChild(sc)})}
-$('docx').onclick=async()=>{if(!used().length)return msg(0,'הטבלה עדיין ריקה: קודם ממלאים את הטבלה הגולמית בשלב 2.');msg(1,'מכינים את הקובץ…');
- try{const D=await loadDocx(),{Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,ImageRun,BorderStyle,ShadingType}=D;
+async function buildDocx(){const D=await loadDocx(),{Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,ImageRun,BorderStyle,ShadingType}=D;
  const org=(S.org||'').trim();
  const runs=(t,o={})=>{const out=[];const parts=org?String(t).split(org):[String(t)];parts.forEach((x,i)=>{if(x)out.push(new TextRun({text:x,rightToLeft:true,font:'Arial',size:22,...o}));if(i<parts.length-1)out.push(new TextRun({text:org,italics:true,font:'Arial',size:22,...o}))});return out};
  const para=(t,o={},po={})=>new Paragraph({bidirectional:true,alignment:AlignmentType.RIGHT,spacing:{after:120},children:runs(t,o),...po});
@@ -262,10 +261,25 @@ $('docx').onclick=async()=>{if(!used().length)return msg(0,'הטבלה עדיי�
  used().forEach(t=>{kids.push(para(rawTtl(t),{bold:true}));const hd=[ivH()];for(let i=1;i<=R();i++)hd.push('חזרה '+i);hd.push('ממוצע'+duT(),'סטיית תקן'+duT(),'אחוז סטיית תקן (%)');
   kids.push(para((S.ms||'דרך המדידה')+duT()));kids.push(tbl([hd,...stats(t).map(s=>{const r=[s.l];for(let i=0;i<R();i++)r.push(cell(s.l,t,i)??'');r.push(f2(s.m),f2(s.s),cv(s.m,s.s));return r})]));kids.push(para(''))});
  const doc=new Document({styles:{default:{document:{run:{font:'Arial',rightToLeft:true}}}},sections:[{properties:{page:{margin:{top:1000,bottom:1000,left:1000,right:1000}}},children:kids}]});
- const blob=await Packer.toBlob(doc),fn='perek-hatotsaot-'+(code0||'biochaker')+'.docx';
+ return Packer.toBlob(doc)}
+$('docx').onclick=async()=>{if(!used().length)return msg(0,'הטבלה עדיין ריקה: קודם ממלאים את הטבלה הגולמית בשלב 2.');msg(1,'מכינים את הקובץ…');
+ try{const blob=await buildDocx(),fn='perek-hatotsaot-'+(code0||'biochaker')+'.docx';
  let done=false;try{const d=window.claude&&await window.claude.use('downloads');if(d){await d.save({filename:fn,data:blob});done=true}}catch(e){if(e&&e.code==='declined')return msg(0,'ההורדה בוטלה.')}
  if(!done){const a=document.createElement('a');a.download=fn;a.href=URL.createObjectURL(blob);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
  msg(1,'קובץ ה-Word ירד. פותחים אותו (או מעלים לדרייב ופותחים בגוגל דוקס), ומעתיקים לפרק התוצאות ולנספחים בשלד.')}catch(e){console.error(e);msg(0,'לא הצלחנו להכין את קובץ ה-Word. אפשר להשתמש בכפתורי ההעתקה.')}};
+
+// יצירת קובץ גוגל דוקס בדרייב של התלמיד (סקריפט "ביוחקר דוקס" בחשבון בית הספר, רץ בשם התלמיד)
+const GDOCS='https://script.google.com/a/macros/hityash.org.il/s/AKfycbztrLexa9H4wXLP457bHIxsO9R5OT1V5g9FUCpw6tW1yKy24C-59tRb-3ocFS3AzHAo/exec';
+$('gdoc').onclick=async()=>{if(!used().length)return msg(0,'הטבלה עדיין ריקה: קודם ממלאים את הטבלה הגולמית בשלב 2.');
+ const w=window.open('','_blank');if(w){try{w.document.write('<p dir="rtl" style="font-family:Arial;font-size:20px;margin:40px">מכינים את קובץ הגוגל דוקס… רגע אחד ⏳</p>')}catch(e){}}
+ msg(1,'מכינים את קובץ הגוגל דוקס… הוא ייפתח בלשונית חדשה.');
+ try{const blob=await buildDocx(),u=await b2u(blob),b64=u.slice(u.indexOf(',')+1);
+  const f=document.createElement('form');f.method='POST';f.action=GDOCS;f.target=w?'gdocwin':'_blank';f.acceptCharset='UTF-8';f.style.display='none';
+  if(w)w.name='gdocwin';
+  [['name','פרק התוצאות'+(G.students?' - '+G.students:'')],['data',b64]].forEach(([k,v])=>{const i=document.createElement('textarea');i.name=k;i.value=v;f.appendChild(i)});
+  document.body.appendChild(f);f.submit();setTimeout(()=>f.remove(),3000);
+  msg(1,'הקובץ נפתח בלשונית חדשה ונשמר בדרייב שלך, בתיקייה "ביוחקר – פרק התוצאות". בפעם הראשונה גוגל תבקש אישור: לוחצים "Allow" (אישור).')}
+ catch(e){console.error(e);if(w)try{w.close()}catch(x){}msg(0,'לא הצלחנו להכין את הקובץ. אפשר להשתמש בכפתור "הורדה כקובץ Word".')}};
 // גיבוי ושחזור
 const B64=s=>btoa(unescape(encodeURIComponent(s))),U64=s=>decodeURIComponent(escape(atob(s)));
 const PFX='ביוחקר-גיבוי:';
