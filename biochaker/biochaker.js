@@ -1,7 +1,20 @@
 (function(){
-const code=new URLSearchParams(location.search).get('s')||'',code0=code;
-const G=GROUPS[code]||{name:'',students:'',levels:[],reps:3,times:1};
-const app=document.getElementById('app'),KEY='biochaker-app-'+(code||'free');
+const QP=new URLSearchParams(location.search),code=QP.get('s')||'',code0=code;
+// גרסת מורים: קישור לקבוצה ?k=סוג&n=שמות&t=נושא (נוצר בדף morim.html)
+const OPEN=!GROUPS[code]&&QP.has('k');
+const G=GROUPS[code]||(OPEN?{name:(QP.get('t')||'').slice(0,80),students:(QP.get('n')||'').slice(0,80),kind:QP.get('k'),reps:3,times:1,open:1}:{name:'',students:'',levels:[],reps:3,times:1});
+const app=document.getElementById('app'),KEY='biochaker-app-'+(OPEN?'open-'+G.kind+'-'+G.students+'-'+G.name:(code||'free'));
+// בגרסת המורים אין "שלד ביוחקר": מפנים לעבודה הכתובה
+const OF=t=>!OPEN?t:String(t).replace(/בקובץ <b>"שלד ביוחקר"<\/b> של הקבוצה ב-Classroom/g,'<b>בעבודה הכתובה</b>')
+ .replace(/(ב|ל)?קובץ (<b>)?"שלד ביוחקר"(<\/b>)?( של הקבוצה)?/g,(m,p)=>(p||'')+'עבודה הכתובה').replace(/"שלד ביוחקר"/g,'העבודה הכתובה')
+ .replace(/,? ?מסמנים את השורה שמתחילה ב־\S+( \([^)]*\))?/g,'').replace(/ ומדביקים במקומה/g,' ומדביקים')
+ .replace(/בפרק ט \(נספחים\)/g,'בפרק הנספחים').replace(/פרק ט \(נספחים\)/g,'פרק הנספחים')
+ .replace(/בשורה האחרונה של השלד/g,'בסוף העבודה').replace(/בסוף קובץ העבודה הכתובה/g,'בסוף העבודה הכתובה')
+ .replace(/לשלד/g,'לעבודה').replace(/בשלד/g,'בעבודה').replace(/השלד/g,'העבודה')
+ .replace(/הכתובה המשותף/g,'הכתובה המשותפת').replace(/את עבודה הכתובה/g,'את העבודה הכתובה').replace(/בסוף עבודה הכתובה/g,'בסוף העבודה הכתובה')
+ .replace(/בפרק ט, נספחים/g,'בפרק הנספחים').replace(/ובעבודה ומדביקים/g,'ומדביקים בעבודה')
+ .replace(/בעבודה, בפרק התוצאות ומדביקים/g,'מדביקים בעבודה, בפרק התוצאות').replace(/ובפרק התוצאות ומדביקים/g,'ומדביקים בפרק התוצאות')
+ .replace(/ובפרק הנספחים, מתחת לכותרת ("[^"]*") ומדביקים/g,'ומדביקים בפרק הנספחים, מתחת לכותרת $1');
 const fresh=()=>({lev:[],reps:'',times:String(G.times),tn:[],data:{}});
 let S,LS=true;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){LS=false}
 if(!S||typeof S!=='object')S=fresh();S.tn=S.tn||[];S.data=S.data||{};S.lev=S.lev||[];
@@ -23,7 +36,7 @@ tip:'🍞 <b>בניסוי שלכם (שמרים)</b>: דרך המדידה היא 
 garlic:{dv:'מה הושפע בשום?',org:'Allium sativum',ms:'למשל: אורך השורשים',u:'ס״מ או מ״מ',reps:'כל שורש שנמדד הוא חזרה',
 tip:'🧄 <b>בניסוי שלכם (שום)</b>: דרך המדידה היא אורך השורשים, כל 24 שעות. כל שורש שנמדד הוא חזרה. מדדתם כמה פעמים? כותבים את מספר זמני המדידה בשלב 2, ובגרף יופיע קו לכל יום מדידה. השם המדעי <i dir="ltr">Allium sativum</i> לא חובה.'}};
 const KD=KINDS[G.kind]||KINDS.bact;
-app.innerHTML=`<span class="note">ביוחקר · פרק התוצאות</span>
+app.innerHTML=OF(`<span class="note">ביוחקר · פרק התוצאות</span>
 <h1>${esc(G.students||'פרק התוצאות')}${G.name?' · '+esc(G.name):''}</h1>
 <div class="tip" style="background:#1F3A2E;color:#FBF8F1;border-color:#C4621F;font-size:20px;line-height:1.6">📝 <b>איפה ממלאים?</b> בקובץ <b>"שלד ביוחקר"</b> של הקבוצה ב-Classroom, בפרק התוצאות. שם יש מקום לכתיבה, ורק שם העבודה נבדקת. האפליקציה רק עוזרת לבנות את הטבלה והגרף.</div>
 <div class="tip" style="border-color:#C4621F;font-size:17px;line-height:1.7">⚠️ <b>חשוב לדעת: מה שמקלידים כאן נשמר רק בדפדפן ובמכשיר הזה.</b> הנתונים לא עוברים לחברי הקבוצה ולא למחשב אחר.<ol style="margin:6px 0 0;padding-inline-start:22px">
@@ -110,7 +123,7 @@ ${G.cr?`<a class="btn big" id="opensk" target="_blank" rel="noopener" href="http
 <p style="margin:8px 0">מעתיקים מהשלד את כל השורה שמתחילה ב"ביוחקר-גיבוי", מדביקים כאן ולוחצים על "שחזור".</p>
 <textarea id="rs" dir="ltr" style="min-height:70px;width:100%;font-family:monospace;font-size:12px" placeholder="ביוחקר-גיבוי:..."></textarea>
 <div class="row" style="margin-top:8px"><button class="btn" id="rsb">♻️ שחזור</button><button class="btn" id="undo" style="display:none">↩️ ביטול השחזור</button></div>
-<div class="fb" id="rsf"></div></details></div>`;
+<div class="fb" id="rsf"></div></details></div>`);
 const FIELDS=['rq','iv','ivu','dv','org','ms','dvu','ntr','reps','times','tt','gt','gx','gy','desc'];FIELDS.forEach(id=>{const e=$(id);if(S[id]!=null)e.value=S[id];e.oninput=()=>{S[id]=e.value;save();if(['iv','ivu','dvu','tt','org','ms'].includes(id))head();if(id==='org')orgCheck();titleCheck();draw()}});
 function titleCheck(){[['tt','ftt'],['gt','fgt']].forEach(([k,f])=>{const t=(S[k]||'').trim(),e=$(f);if(!t){e.className='fb';e.textContent='';return}const m=[];
  if(!t.includes('השפעת'))m.push('מתחילים ב"השפעת".');
@@ -200,7 +213,7 @@ function tsv(){const out=[];used().forEach(t=>{out.push(rawTtl(t));out.push(['',
  const h=[ivH()];for(let i=1;i<=R();i++)h.push('חזרה '+i);h.push('ממוצע'+duT(),'סטיית תקן'+duT(),'אחוז סטיית תקן (%)');out.push(h.join('\t'));
  stats(t).forEach(s=>{const r=[s.l];for(let i=0;i<R();i++)r.push(cell(s.l,t,i)??'');r.push(f2(s.m),f2(s.s),cv(s.m,s.s));out.push(r.join('\t'))});out.push('')});return out.join('\n')}
 const wrapDoc=b=>`<meta charset="utf-8"><div dir="rtl" style="direction:rtl;text-align:right">${b}</div>`;
-const msg=(ok,t)=>{$('fb').className='fb '+(ok?'ok':'no');$('fb').textContent=(ok?'✓ ':'✗ ')+t};
+const msg=(ok,t)=>{$('fb').className='fb '+(ok?'ok':'no');$('fb').textContent=(ok?'✓ ':'✗ ')+OF(t)};
 // דרך גיבוי להעתקה: אירוע copy עם HTML (עובד גם כשממשק הלוח החדש חסום)
 function copyEvt(html,text){let ok=false;const h=e=>{e.clipboardData.setData('text/html',html);e.clipboardData.setData('text/plain',text);e.preventDefault();ok=true};
  document.addEventListener('copy',h);try{document.execCommand('copy')}catch(e){}document.removeEventListener('copy',h);return ok}
@@ -270,6 +283,7 @@ $('docx').onclick=async()=>{if(!used().length)return msg(0,'הטבלה עדיי�
 
 // יצירת קובץ גוגל דוקס בדרייב של התלמיד (סקריפט "ביוחקר דוקס" בחשבון בית הספר, רץ בשם התלמיד)
 const GDOCS='https://script.google.com/a/macros/hityash.org.il/s/AKfycbztrLexa9H4wXLP457bHIxsO9R5OT1V5g9FUCpw6tW1yKy24C-59tRb-3ocFS3AzHAo/exec';
+if(OPEN&&$('gdoc'))$('gdoc').style.display='none';
 $('gdoc').onclick=async()=>{if(!used().length)return msg(0,'הטבלה עדיין ריקה: קודם ממלאים את הטבלה הגולמית בשלב 2.');
  const w=window.open('','_blank');if(w){try{w.document.write('<p dir="rtl" style="font-family:Arial;font-size:20px;margin:40px">מכינים את קובץ הגוגל דוקס… רגע אחד ⏳</p>')}catch(e){}}
  msg(1,'מכינים את קובץ הגוגל דוקס… הוא ייפתח בלשונית חדשה.');
