@@ -12,15 +12,19 @@
 <style>
 .sitebar{position:absolute;top:10px;inset-inline-end:12px;display:flex;gap:6px}
 .sitebar a{font:700 14px Rubik,Arial,sans-serif;color:#1F4D3A;background:#fff;border:2px solid #1F4D3A;padding:5px 10px;text-decoration:none}
-.cases,.tubes,.pick{display:flex;flex-wrap:wrap;gap:8px}
+.cases,.pick{display:flex;flex-wrap:wrap;gap:8px}
 .cases button,.pick button{background:#fff;color:var(--ink);border:2px solid var(--ink)}
 .cases button[aria-pressed=true]{background:var(--ink);color:#fff}
 .lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:16px;align-items:start}
 .panel{background:#fff;border:2px solid var(--ink);padding:16px;display:flex;flex-direction:column;gap:12px;position:sticky;top:8px;z-index:5}
 .panel .sn{font-family:"Amatic SC",cursive;font-size:28px;color:var(--red);line-height:1}
 .panel p{font-size:18px}
-.tubes button{background:#EAF3FB;color:#143B5C;border:2px solid #143B5C;font-size:16px;padding:8px 12px}
-.tubes button:disabled{opacity:.35}
+#gel .tube{cursor:grab}#gel .tube.used{opacity:.35;cursor:default}#gel .tube:focus-visible,#gel .well:focus-visible{outline:3px solid #FF5FA2}
+#gel .tube.on .glass{stroke:#FF5FA2;stroke-width:4}
+#gel .well{cursor:pointer}#gel .well.near .wslot{stroke:#FFE27A;stroke-width:4}
+#gel .frag{transition:transform .9s}
+#gel .liq{transition:height .5s,y .5s}
+#gel .pip{pointer-events:none}#gel .tube:focus:not(:focus-visible){outline:none}
 #gel{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #gel .hit{fill:transparent;cursor:pointer}
 #gel .hit:focus-visible{outline:none;stroke:#fff;stroke-width:3}
@@ -39,7 +43,7 @@
 <nav class="sitebar" aria-label="ניווט"><a href="../index.html">🏠 דף הבית</a><a href="../handasa/index.html">→ ליחידה</a></nav>
 <main class="w">
 <span class="note">הנדסה גנטית · הדמיה</span>
-<h1>מי האבא? 🐾</h1>
+<h1>מי האבא? 👨‍👧</h1>
 <p class="lead">מריצים DNA בג'ל, מתאימים פסים ומגלים.</p>
 <div class="cases" id="cases" role="group" aria-label="בחירת מקרה"></div>
 <div class="lab">
@@ -52,10 +56,10 @@
 </main>
 <script>
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
-const KINDS=[{e:'🐶',kid:'הגור',mom:'הכלבה',male:'כלב'},{e:'🐴',kid:'הסייח',mom:'הסוסה',male:'סוס'},{e:'🐮',kid:'העגל',mom:'הפרה',male:'פר'}];
+const KINDS=[{e:'👧',kid:'הילדה',men:['דן','עומר','יוסי']},{e:'👦',kid:'הילד',men:['רון','אדם','סמיר']},{e:'👶',kid:'התינוק',men:['גיא','אלון','מתן']}],MEN=['👨‍🦰','🧔','👨‍🦱'];
 const N=16,Y=s=>98+s*30,SIZE=s=>Math.round(3000*Math.pow(200/3000,s/(N-1))/50)*50;
 const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-/* הגור מקבל 3 פסים מהאם ו-3 מהאב. לזכרים האחרים יש רק חלק מהפסים שהגיעו מהאב */
+/* הצאצא מקבל 3 פסים מהאם ו-3 מהאב. לגברים האחרים יש רק חלק מהפסים שהגיעו מהאב */
 function makeCase(seed,kind,none){
  const r=rng(seed),mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  const p=mix([...Array(N).keys()]),mom=p.slice(0,6),pat=p.slice(6,9),kid=[...mom.slice(0,3),...pat],pool=p.filter(x=>!pat.includes(x));
@@ -68,17 +72,17 @@ let C,lanes,st,cur=0,run=0;
 const X=i=>514-i*92; /* מסלול 0 (סולם) בצד ימין */
 const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
 const say=(ok,h)=>{$('msg').className=h?'fb '+(ok?'ok':'no'):'fb';$('msg').innerHTML=h||''};
-const step=(n,t,h,a)=>{$('sn').textContent=n;$('txt').innerHTML=t;$('act').innerHTML=h||'';if(a)a()};
+const step=(n,t,h,a)=>{$('sn').textContent=n.replace(/^(\d)\. /,'שלב $1 מתוך 6: ');$('txt').innerHTML=t;$('act').innerHTML=h||'';if(a)a()};
 
 function start(i){
- cur=i;run++;
+ if(st&&st.off)st.off();cur=i;run++;
  C=i<3?FIXED[i]():makeCase(Math.floor(Math.random()*1e9),Math.floor(Math.random()*3),Math.random()<.2);
- const k=KINDS[C.kind],h='אבג';
- lanes=[{n:'סולם גדלים',s:[0,3,6,9,12,15],t:'ladder'},{n:k.mom,s:C.mom,t:'mom'},{n:k.kid,s:C.kid,t:'kid'},...C.males.map((s,j)=>({n:k.male+' '+h[j]+"'",s,t:'male',j}))];
+ const k=KINDS[C.kind];
+ lanes=[{n:'סולם גדלים',s:[0,3,6,9,12,15],t:'ladder'},{n:'האם',e:'👩',s:C.mom,t:'mom'},{n:k.kid,e:k.e,s:C.kid,t:'kid'},...C.males.map((s,j)=>({n:k.men[j],e:MEN[j],s,t:'male',j}))];
  st={phase:'cut',loaded:new Set(),sel:null,m:new Set(),f:[new Set(),new Set(),new Set()]};
  $('cases').innerHTML=[0,1,2,3].map(j=>`<button data-c="${j}" aria-pressed="${j===i}">${j<3?`מקרה ${j+1} ${KINDS[j].e}`:'🎲 מקרה חדש'}</button>`).join('');
  $('after').hidden=true;$('decide').innerHTML='';say();drawGel();
- step('1. חיתוך','מוסיפים אנזים הגבלה לדגימות ה-DNA.','<button id="go">✂️ הוספת האנזים</button>',()=>$('go').onclick=load);
+ step('1. חיתוך','במבחנות יש תמיסות DNA. מוסיפים להן אנזים הגבלה.','<button id="go">✂️ הוספת האנזים</button>',()=>$('go').onclick=cut);
 }
 $('cases').onclick=e=>{const b=e.target.closest('[data-c]');if(b)start(+b.dataset.c)};
 
@@ -87,21 +91,81 @@ function drawGel(){
  el('rect',{x:2,y:2,width:556,height:596,rx:10,fill:'#101522'},g);
  el('rect',{x:10,y:58,width:540,height:510,rx:6,fill:'#1D2745'},g);
  lanes.forEach((l,i)=>{
-  const t=el('text',{x:X(i),y:l.t==='kid'?22:30,fill:'#fff','text-anchor':'middle',style:`font:700 ${l.t==='ladder'?15:18}px Rubik,Arial`},g);t.textContent=l.n;
-  if(l.t==='kid')el('text',{x:X(i),y:46,'text-anchor':'middle',style:'font-size:22px'},g).textContent=KINDS[C.kind].e;
-  el('rect',{x:X(i)-33,y:62,width:66,height:12,rx:2,fill:'#05070F',stroke:'#7E8BB5'},g);
-  l.w=el('rect',{x:X(i)-31,y:64,width:62,height:8,fill:'#4BA3E3',opacity:0},g);
+  const t=el('text',{x:X(i),y:l.e?22:30,fill:'#fff','text-anchor':'middle',style:`font:700 ${l.t==='ladder'?15:18}px Rubik,Arial`},g);t.textContent=l.n;
+  if(l.e)el('text',{x:X(i),y:46,'text-anchor':'middle',style:'font-size:22px'},g).textContent=l.e;
+  l.well=el('g',{class:'well'},g);el('rect',{class:'wslot',x:X(i)-33,y:60,width:66,height:16,rx:2,fill:'#05070F',stroke:'#7E8BB5','stroke-width':1.5},l.well);
+  l.w=el('rect',{x:X(i)-31,y:62,width:62,height:12,fill:'#4BA3E3',opacity:0,'pointer-events':'none'},g);
  });
  for(const [id,y] of[['pt',44],['pb',592]]){const t=el('text',{id,x:id==='pt'?18:280,y,'text-anchor':'middle',style:'font:700 26px Arial'},g);t.setAttribute('fill','#fff')}
  st.line=el('line',{x1:10,x2:550,y1:-9,y2:-9,stroke:'#FF5FA2','stroke-width':1.5,'stroke-dasharray':'6 5','pointer-events':'none'},g);
+ bench();
+}
+const BENCH=190,view=b=>$('gel').setAttribute('viewBox',b?`0 ${-BENCH} 560 ${600+BENCH}`:'0 0 560 600');
+/* שולחן העבודה: מבחנות עם תמיסת DNA, בסדר מעורבב */
+function bench(){
+ view(true);const g=st.bench=el('g',{},$('gel')),ord=[3,0,4,2,5,1];
+ el('rect',{x:2,y:-BENCH+2,width:556,height:BENCH-10,rx:10,fill:'#fff',stroke:'#1F4D3A','stroke-width':2},g);
+ el('rect',{x:12,y:-92,width:536,height:16,rx:4,fill:'#C9A36B'},g);
+ lanes.forEach((l,i)=>{
+  const x=l.tx=X(ord[i]),T=l.tube=el('g',{class:'tube'},g);
+  el('rect',{x:x-44,y:-BENCH+6,width:88,height:BENCH-20,fill:'transparent'},T);
+  const n=el('text',{x,y:-162,'text-anchor':'middle',fill:'#143B5C',style:`font:700 ${l.t==='ladder'?15:18}px Rubik,Arial`},T);n.textContent=l.n;
+  if(l.e)el('text',{x,y:-138,'text-anchor':'middle',style:'font-size:20px'},T).textContent=l.e;
+  el('path',{class:'glass',d:`M${x-19} -128V-38a19 19 0 0 0 38 0V-128Z`,fill:'#F4FAFF',stroke:'#143B5C','stroke-width':2},T);
+  l.liq=el('path',{d:`M${x-17} -98V-38a17 17 0 0 0 34 0V-98Z`,fill:'#9CCBF0'},T);
+  /* מולקולת DNA אחת ארוכה, או מקטעים באורכים שונים */
+  l.fr=[14,6,10,4,8,12].map((w,n)=>{const y=-88+n*11;return el('rect',{class:'frag',x:x-w,y,width:w*2,height:4,rx:2,fill:'#143B5C'},T)});
+  l.long=el('path',{d:`M${x} -92`+[0,1,2,3,4,5].map(n=>`q${n%2?-22:22} 5 0 11`).join(''),fill:'none',stroke:'#143B5C','stroke-width':4,'stroke-linecap':'round'},T);
+  const whole=l.t!=='ladder';l.long.setAttribute('opacity',whole?1:0);l.fr.forEach(f=>f.setAttribute('opacity',whole?0:1));
+ });
+}
+function cut(){
+ if(st.phase!=='cut')return;st.phase='cutting';$('go').disabled=true;if(innerWidth<=820)document.querySelector('.lab').scrollIntoView({behavior:'smooth'});const my=run;
+ lanes.forEach(l=>{l.long.setAttribute('opacity',0);l.fr.forEach(f=>f.setAttribute('opacity',1))});
+ say(true,'✓ האנזים חתך את ה-DNA באתרי ההגבלה, והתקבלו מקטעים באורכים שונים.');
+ setTimeout(()=>{if(my===run)load()},1800);
 }
 function load(){
- st.phase='load';
- step('2. טעינה','לוחצים על כל מבחנה, והדגימה נכנסת לבאר שלה.','<div class="tubes">'+lanes.map((l,i)=>`<button data-l="${i}">🧪 ${l.n}</button>`).join('')+'</div>',()=>{
-  $('act').onclick=e=>{const b=e.target.closest('[data-l]');if(!b||st.phase!=='load')return;const i=+b.dataset.l;b.disabled=true;lanes[i].w.setAttribute('opacity',1);st.loaded.add(i);if(st.loaded.size===6)poles()}});
+ st.phase='load';st.hold=null;
+ step('2. טעינה',"שואבים תמיסה ממבחנה, גוררים את הפיפטה ומעלים לבאר <b>עם אותו השם</b>.",'<div class="score"><span id="cnt"></span></div>');
+ const g=$('gel'),cnt=()=>$('cnt').textContent=`נטענו ${st.loaded.size} מתוך 6`;cnt();
+ const P=st.pip=el('g',{class:'pip',opacity:0},g);
+ el('rect',{x:-6,y:-128,width:12,height:16,rx:3,fill:'#FF5FA2'},P);
+ el('path',{d:'M-11 -114H11V-62L6 -46H-6L-11 -62Z',fill:'#E9EEF5',stroke:'#143B5C','stroke-width':2},P);
+ el('path',{d:'M-6 -46H6L2 0H-2Z',fill:'#fff',stroke:'#143B5C','stroke-width':1.5},P);
+ el('path',{d:'M-5 -36H5L2 -1H-2Z',fill:'#2E8BD8'},P);
+ let pos=[0,0],drag=false;
+ const at=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(g.getScreenCTM().inverse());return[q.x,q.y-(e.pointerType==='touch'?26:0)]};
+ const wellAt=([x,y])=>y>25&&y<150?lanes.findIndex((l,i)=>Math.abs(x-X(i))<46):-1;
+ const put=q=>{pos=q;P.setAttribute('transform',`translate(${q[0]} ${q[1]})`);const w=wellAt(q);lanes.forEach((l,i)=>l.well.classList.toggle('near',i===w&&!st.loaded.has(i)))};
+ const pick=i=>{if(st.loaded.has(i))return;$('hint')?.remove();lanes.forEach(l=>l.tube.classList.remove('on'));st.hold=i;lanes[i].tube.classList.add('on');P.setAttribute('opacity',1);put([lanes[i].tx,-50]);say(true,`בפיפטה: ${lanes[i].n}. עכשיו לבאר.`)};
+ const drop=w=>{
+  const h=st.hold;if(h===null||w<0)return;
+  if(st.loaded.has(w))return say(false,'✘ הבאר הזו כבר מלאה.');
+  if(w!==h)return say(false,`✘ זו הבאר של ${lanes[w].n}, ובפיפטה נמצאת הדגימה של ${lanes[h].n}.`);
+  st.hold=null;st.loaded.add(h);P.setAttribute('opacity',0);const l=lanes[h];
+  l.well.classList.remove('near');l.tube.classList.remove('on');l.tube.classList.add('used');l.tube.removeAttribute('tabindex');l.liq.setAttribute('opacity',.15);l.fr.forEach(f=>f.setAttribute('opacity',0));
+  l.w.setAttribute('opacity',1);l.w.animate([{opacity:0},{opacity:1}],600);cnt();say(true,`✓ הדגימה של ${l.n} בבאר.`);
+  if(st.loaded.size===6){const my=run;st.phase='full';setTimeout(()=>{if(my!==run)return;off();poles()},900)}};
+ const tubeOf=e=>lanes.findIndex(l=>l.tube.contains(e.target));
+ const down=e=>{const i=tubeOf(e);if(i>=0&&!st.loaded.has(i))pick(i);if(st.hold!==null){drag=true;try{g.setPointerCapture(e.pointerId)}catch(_){}if(i<0)put(at(e))}};
+ const move=e=>{if(st.hold!==null&&(drag||e.pointerType==='mouse'))put(at(e))};
+ const up=e=>{if(!drag)return;drag=false;const q=at(e),w=wellAt(q);if(w>=0)drop(w);else if(q[1]>150)say(false,'✘ הדגימה צריכה להיכנס לבאר, בראש הג\'ל.')};
+ const ts=e=>{if(tubeOf(e)>=0||st.hold!==null)e.preventDefault()},cancel=()=>{drag=false};
+ const off=()=>{g.removeEventListener('pointerdown',down);g.removeEventListener('pointermove',move);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',cancel);g.removeEventListener('touchstart',ts);lanes.forEach(l=>{for(const a of['tabindex','role'])l.well.removeAttribute(a)})};
+ st.off=off;g.onpointermove=g.onpointerdown=null;
+ g.addEventListener('pointerdown',down);g.addEventListener('pointermove',move);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',cancel);g.addEventListener('touchstart',ts,{passive:false});
+ lanes.forEach((l,i)=>{for(const[G,n,f]of[[l.tube,'מבחנה: ',()=>pick(i)],[l.well,'באר: ',()=>drop(i)]]){G.setAttribute('tabindex',0);G.setAttribute('role','button');G.setAttribute('aria-label',n+l.n);G.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(st.phase==='load')f()}}}});
+ pipHint();
+}
+/* רמז קצר: הפיפטה עוברת פעם אחת מהמבחנה הראשונה אל הבאר שלה */
+function pipHint(){
+ if(cur||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const c=st.pip.cloneNode(true);c.id='hint';c.setAttribute('opacity',.55);$('gel').appendChild(c);const l=lanes[2];
+ c.animate([{transform:`translate(${l.tx}px,-50px)`},{transform:`translate(${l.tx}px,-50px)`,offset:.2},{transform:`translate(${X(2)}px,66px)`,offset:.85},{transform:`translate(${X(2)}px,66px)`,opacity:0}],{duration:2200}).onfinish=()=>c.remove();
 }
 function poles(){
- st.phase='poles';
+ st.phase='poles';$('hint')?.remove();st.bench.remove();st.pip.remove();view(false);say();
  step('3. חשמל','איזה קוטב מחברים ליד הבארות?','<div class="pick"><button data-p="-">⊖ שלילי</button><button data-p="+">⊕ חיובי</button></div>',()=>{
   $('act').onclick=e=>{const b=e.target.closest('[data-p]');if(!b||st.phase!=='poles')return;const ok=b.dataset.p==='-';
    $('pt').textContent=ok?'−':'+';$('pb').textContent=ok?'+':'−';
@@ -133,13 +197,13 @@ const pickKid=s=>{const g=lanes[2].g;if(st.sel!==null)g[st.sel].classList.remove
 function link(i,s,c){const a=X(2),b=X(i);const L=el('line',{x1:Math.min(a,b)+33,x2:Math.max(a,b)-33,y1:Y(s),y2:Y(s),stroke:c,'stroke-width':2.5,'pointer-events':'none'});$('gel').insertBefore(L,lanes[0].g[0])}
 function matchMom(){
  ready();st.phase='mom';const k=KINDS[C.kind];say();
- step(`5. מה הגיע מהאם?`,`לוחצים על פס של ${k.kid}, ואז על פס <b>באותו הגובה</b> אצל ${k.mom}.`,`<button id="nomore">אין עוד פסים משותפים</button>`,()=>{$('act').onclick=null;$('nomore').onclick=()=>{
+ step(`5. מה הגיע מהאם?`,`לוחצים על פס של ${k.kid}, ואז על פס <b>באותו הגובה</b> אצל האם.`,`<button id="nomore">אין עוד פסים משותפים</button>`,()=>{$('act').onclick=null;$('nomore').onclick=()=>{
   if(st.m.size<3){say(false,'✘ יש עוד פסים באותו הגובה. כדאי להיעזר בקו המקווקו.');return}matchDad()}});
 }
 function matchDad(){
  st.phase='dad';pickKid(null);say();const k=KINDS[C.kind];
  C.pat.forEach(s=>mark(lanes[2].g[s],'f','?'));
- step('6. מה הגיע מהאב?',`הפסים הכתומים לא הגיעו מהאם. מתאימים כל אחד מהם אצל <b>שלושת הזכרים</b>, ומחליטים.`,
+ step('6. מה הגיע מהאב?',`הפסים הכתומים לא הגיעו מהאם. מתאימים כל אחד מהם אצל <b>שלושת הגברים</b>, ומחליטים.`,
  `<div class="score" id="score"></div>`,()=>{
   $('act').onclick=null;$('decide').innerHTML=[3,4,5].map(i=>`<button data-d="${i-3}">${lanes[i].n} הוא האב</button>`).join('')+'<button data-d="-1">אף אחד מהם</button>';score();
   $('decide').onclick=e=>{const b=e.target.closest('[data-d]');if(b&&st.phase==='dad')decide(+b.dataset.d)}});
@@ -154,29 +218,29 @@ function hit(i,s){
   if(st.phase==='dad'&&!C.pat.includes(s))return say(false,'הפס הזה הגיע מהאם. עכשיו מתאימים את הפסים הכתומים.');
   say();return pickKid(s);
  }
- if(st.phase==='mom'&&l.t!=='mom')return say(false,`קודם משווים בין ${k.kid} לבין ${k.mom}.`);
- if(st.phase==='dad'&&l.t!=='male')return say(false,'עכשיו משווים לזכרים.');
+ if(st.phase==='mom'&&l.t!=='mom')return say(false,`קודם משווים בין ${k.kid} לבין האם.`);
+ if(st.phase==='dad'&&l.t!=='male')return say(false,'עכשיו משווים לגברים.');
  if(st.sel===null)return say(false,`קודם בוחרים פס של ${k.kid}.`);
  if(s!==st.sel){bad(l.g[s]);return say(false,'✘ הפסים לא באותו הגובה, כלומר המקטעים אינם באותו אורך.')}
  if(st.phase==='mom'){st.m.add(s);mark(l.g[s],'m','אם');mark(lanes[2].g[s],'m','אם');link(i,s,'#56B4F5');pickKid(null);say(true,'✓ אותו גובה, אותו אורך. הפס הזה הגיע מהאם.')}
- else{if(st.f[l.j].has(s))return;st.f[l.j].add(s);mark(l.g[s],'f','✓');link(i,s,'#FFA62B');score();say(true,'✓ התאמה. בודקים גם אצל הזכרים האחרים.')}
+ else{if(st.f[l.j].has(s))return;st.f[l.j].add(s);mark(l.g[s],'f','✓');link(i,s,'#FFA62B');score();say(true,'✓ התאמה. בודקים גם אצל הגברים האחרים.')}
 }
 function decide(d){
- if(st.f.some((f,j)=>f.size<real(j)))return say(false,'✘ עוד לא סומנו כל ההתאמות. עוברים על כל פס כתום אצל כל אחד מהזכרים.');
+ if(st.f.some((f,j)=>f.size<real(j)))return say(false,'✘ עוד לא סומנו כל ההתאמות. עוברים על כל פס כתום אצל כל אחד מהגברים.');
  const k=KINDS[C.kind];
  if(d!==C.ans){
-  if(d<0)return say(false,'✘ יש זכר שאצלו נמצאים כל הפסים הכתומים. כדאי לבדוק את הטבלה.');
+  if(d<0)return say(false,'✘ יש גבר שאצלו נמצאים כל הפסים הכתומים. כדאי לבדוק את הטבלה.');
   return say(false,`✘ אצל ${lanes[d+3].n} ${real(d)===1?'נמצא רק פס אחד':'נמצאו רק '+real(d)+' פסים'} מתוך 3. לא כל הפסים הכתומים הגיעו ממנו, ולכן הוא אינו האב.`)}
  st.phase='done';$('decide').innerHTML='';
- step('נפתרה התעלומה! 🎉',C.ans<0?`אף אחד מהזכרים אינו האב של ${k.kid}: אצל כל אחד מהם חסר לפחות פס אחד מהפסים שהגיעו מהאב.`
-  :`<b>${lanes[C.ans+3].n}</b> מתאים להיות האב של ${k.kid}: כל הפסים שלא הגיעו מהאם נמצאים אצלו. שני הזכרים האחרים נשללו.`,
+ step('נפתרה התעלומה! 🎉',C.ans<0?`אף אחד מהגברים אינו האב של ${k.kid}: אצל כל אחד מהם חסר לפחות פס אחד מהפסים שהגיעו מהאב.`
+  :`<b>${lanes[C.ans+3].n}</b> מתאים להיות האב של ${k.kid}: כל הפסים שלא הגיעו מהאם נמצאים אצלו. שני הגברים האחרים נשללו.`,
   `<div class="key"><span><i style="background:#56B4F5"></i>מהאם</span><span><i style="background:#FFA62B"></i>מהאב</span></div><button id="nx" style="margin-top:10px">${cur<2?'למקרה הבא ←':'🎲 מקרה חדש'}</button>`,()=>{$('act').onclick=null;$('nx').onclick=()=>{start(Math.min(3,cur+1));$('cases').scrollIntoView({behavior:'smooth'})}});
  say();$('after').hidden=false;
 }
 const Q=[
  ['היכן בג\'ל נמצאים המקטעים הקצרים ביותר?',['קרוב לבארות','הכי רחוק מהבארות','בכל הגבהים במידה שווה'],1,'מקטעים קצרים נעים מהר יותר דרך הג\'ל, ולכן באותו זמן הם מגיעים רחוק יותר.'],
  ['מדוע רק חלק מהפסים של האם מופיעים אצל הצאצא?',['חלק מה-DNA שלה נהרס בהרצה','אנזים ההגבלה חותך רק DNA של האם','הצאצא מקבל מהאם רק מחצית מה-DNA שלו'],2,'הצאצא מקבל עותק אחד של כל כרומוזום מהאם ועותק אחד מהאב, ולכן רק חלק מהמקטעים של כל הורה עוברים אליו.'],
- ['אצל זכר מסוים נמצאו 2 מתוך 3 הפסים שלא הגיעו מהאם. מה המסקנה?',['הוא האב, כי רוב הפסים מתאימים','הוא אינו האב, כי לפס אחד אין מקור','אי אפשר ללמוד מזה דבר'],1,'כל פס של הצאצא שלא הגיע מהאם צריך להימצא אצל האב. פסים משותפים יכולים להופיע גם אצל זכרים שאינם האב.']];
+ ['אצל גבר מסוים נמצאו 2 מתוך 3 הפסים שלא הגיעו מהאם. מה המסקנה?',['הוא האב, כי רוב הפסים מתאימים','הוא אינו האב, כי לפס אחד אין מקור','אי אפשר ללמוד מזה דבר'],1,'כל פס של הצאצא שלא הגיע מהאם צריך להימצא אצל האב. פסים משותפים יכולים להופיע גם אצל גברים שאינם האב.']];
 $('qs').innerHTML=Q.map((q,i)=>`<section class="card" style="margin-top:12px"><p><b>${i+1}. ${q[0]}</b></p><div class="opts" role="radiogroup">${q[1].map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> <span>${o}</span></label>`).join('')}</div><div class="fb" id="qf${i}" role="status"></div></section>`).join('');
 $('qs').onchange=e=>{const i=+e.target.name.slice(1),q=Q[i],ok=+e.target.value===q[2],f=$('qf'+i);f.className='fb '+(ok?'ok':'no');f.innerHTML=ok?'✓ '+q[3]:'✘ עוד לא. אפשר לחזור לג\'ל, לבדוק ולנסות שוב.'};
 start(0);
